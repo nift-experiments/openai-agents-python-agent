@@ -213,4 +213,89 @@
     timer = setTimeout(function () { renderSearch(input.value); }, 70);
   });
   loadIndex().then(function () { renderSearch(input.value); }).catch(function () {});
+
+function makeScrollableFocusable() {
+  document.querySelectorAll('.prose pre').forEach(function (pre) {
+    if (!pre.hasAttribute('tabindex')) pre.setAttribute('tabindex', '0');
+  });
+}
+makeScrollableFocusable();
+
 })();
+
+function enhanceCodeAnnotations() {
+  document.querySelectorAll('.prose pre').forEach(function (pre) {
+    var code = pre.querySelector('code') || pre;
+    var walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (/\(\d+\)!/.test(n.nodeValue)) nodes.push(n);
+    }
+    if (!nodes.length) return;
+    var nums = [];
+    nodes.forEach(function (node) {
+      var frag = document.createDocumentFragment();
+      var parts = node.nodeValue.split(/(\(\d+\)!)/);
+      parts.forEach(function (part) {
+        var m = part.match(/^\((\d+)\)!$/);
+        if (m) {
+          nums.push(m[1]);
+          var span = document.createElement('span');
+          span.className = 'code-annotation';
+          span.textContent = m[1];
+          span.dataset.annotation = m[1];
+          span.tabIndex = 0;
+          span.setAttribute('role', 'note');
+          frag.appendChild(span);
+        } else if (part) {
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    var host = pre.closest('.highlight') || pre;
+    var next = host.nextElementSibling;
+    while (next && next.tagName !== 'OL' && !next.textContent.trim()) next = next.nextElementSibling;
+    if (!next || next.tagName !== 'OL') return;
+    var items = Array.prototype.slice.call(next.children).filter(function (x) { return x.tagName === 'LI'; });
+    if (!items.length) return;
+    var groupId = 'ann-' + Array.prototype.indexOf.call(document.querySelectorAll('.prose pre'), pre);
+    next.classList.add('code-annotations');
+    next.dataset.annotationGroup = groupId;
+    items.forEach(function (li, i) {
+      var label = String(i + 1);
+      if (nums.indexOf(label) === -1) return;
+      li.classList.add('annotation-item');
+      li.dataset.annotation = label;
+      if (!li.id) li.id = groupId + '-' + label;
+      var badge = document.createElement('span');
+      badge.className = 'annotation-badge';
+      badge.textContent = label;
+      badge.setAttribute('aria-hidden', 'true');
+      li.insertBefore(badge, li.firstChild);
+    });
+    code.querySelectorAll('.code-annotation').forEach(function (marker) {
+      var num = marker.dataset.annotation;
+      var li = next.querySelector('.annotation-item[data-annotation="' + num + '"]');
+      if (li) {
+        marker.setAttribute('aria-describedby', li.id);
+        marker.title = li.textContent.replace(/^\s*\d+\s*/, '').trim().slice(0, 300);
+      }
+    });
+  });
+}
+
+function initialiseMermaid() {
+  if (!window.mermaid) return;
+  try {
+    window.mermaid.initialize({
+      startOnLoad: true,
+      securityLevel: 'strict',
+      theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default'
+    });
+  } catch (e) {}
+}
+
+enhanceCodeAnnotations();
+initialiseMermaid();

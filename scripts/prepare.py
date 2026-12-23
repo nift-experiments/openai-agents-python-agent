@@ -7,8 +7,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import siteconfig as cfg
-from mdrender import (dedupe_ids, extract_plain_text, markdown_to_html, process_headings,
-                      rewrite_html_links, source_to_route, split_frontmatter)
+def _md():
+    import mdrender
+    return mdrender
+
+
+def source_to_route(rel: str, strip_locale: bool = False) -> str:
+    rel = rel.lstrip("/")
+    if rel.endswith(".mdx"):
+        rel = rel[:-4]
+    elif rel.endswith(".md"):
+        rel = rel[:-3]
+    parts = rel.split("/")
+    loc = ""
+    if parts and parts[0] in ("ja", "ko", "zh"):
+        if not strip_locale:
+            loc = parts[0]
+        parts = parts[1:]
+    if parts and parts[-1] == "index":
+        parts = parts[:-1]
+    route = "/" + "/".join(parts)
+    if route != "/":
+        route += "/"
+    if loc:
+        route = "/" + loc + route
+    return route
+
+
+def split_frontmatter(text: str):
+    return _md().split_frontmatter(text)
 
 GEN = cfg.GENERATED
 STATE = GEN / "state"
@@ -17,6 +44,7 @@ API_DIR = GEN / "api"
 BODIES_DIR = GEN / "bodies"
 SITE_DIR = GEN / "site"
 SEARCH_DIR = GEN / "search"
+EXPORT_PLAIN_DIR = GEN / "exports" / "plain"
 TRACKED = ROOT / ".nift" / "tracked.json"
 MANIFEST_PATH = STATE / "manifest.json"
 API_CURRENT = STATE / "api-current.json"
@@ -36,7 +64,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-RENDERER_VERSION = sha256_file(ROOT / "scripts" / "mdrender.py")[:16]
+RENDERER_VERSION = (sha256_file(ROOT / "scripts" / "mdrender.py") + sha256_file(ROOT / "scripts" / "prepare.py"))[:16]
 
 
 def write_if_changed(path: Path, text: str) -> bool:
@@ -52,6 +80,19 @@ def write_if_changed(path: Path, text: str) -> bool:
     tmp.write_bytes(data)
     os.replace(tmp, path)
     return True
+
+
+def minify_html_light(html_text: str) -> str:
+    if cfg.VARIANT != "agent":
+        return html_text
+    # Protect only <pre> blocks; collapse tag-boundary whitespace and newlines elsewhere.
+    parts = re.split(r'(<pre\b.*?</pre>)', html_text, flags=re.S | re.I)
+    for i in range(0, len(parts), 2):
+        t = parts[i]
+        t = re.sub(r'>\s+<', '><', t)
+        t = re.sub(r'\n\s*', ' ', t)
+        parts[i] = t.strip()
+    return ''.join(parts)
 
 
 def load_json(path: Path, default):
@@ -88,6 +129,12 @@ def phase_api(manifest: dict, force: bool = False) -> dict:
     sh = api_source_hash()
     prev = manifest.get("api_source_hash")
     outputs_present = API_CURRENT.exists() and (GEN / "api" / "pages").exists()
+    if outputs_present and not force and prev == sh:
+        existing = load_json(API_CURRENT, {})
+        for info in existing.values():
+            if not (GEN / "api" / "pages" / (info.get("route_name", "") + ".json")).exists():
+                outputs_present = False
+                break
     result = {"changed": False, "seconds": 0.0}
     if force or prev != sh or not outputs_present:
         sec, out, err = run_cmd([sys.executable, "scripts/extract_api.py", *(["--force"] if force else [])], timeout=300)
@@ -249,7 +296,7 @@ def make_context(*, name, locale, route_rel, route_url, title, description, body
     return {
         "name": name, "locale": locale, "lang": cfg.LANG_CODES[locale], "route": route_url,
         "href": base + route_url, "title": title, "description": description or "",
-        "layout": layout, "body": body, "body_file": body_file or "", "headings": headings, "toc": toc, "source": source_rel,
+        "layout": layout, "body": body, "body_file": body_file or "", "has_mermaid": False, "headings": headings, "toc": toc, "source": source_rel,
         "prev": prev, "next": next_link, "canonical": canonical_url(route_url),
         "alternates": build_translations(route_rel, locale),
         "translations": build_translations(route_rel, locale),
@@ -268,12 +315,19 @@ def write_body_file(name: str, html_text: str) -> str:
     return rel
 
 
+def write_export_plain(name: str, title: str, url: str, body_html: str) -> None:
+    from mdrender import extract_plain_text
+    text = f"\n# {title}\nURL: {url}\n\n{extract_plain_text(body_html)}\n"
+    write_if_changed(EXPORT_PLAIN_DIR / (name.replace("/", "__") + ".txt"), text)
+
+
 def search_record(ctx: dict) -> dict:
     return search_record_parts(ctx["locale"], ctx["title"], cfg.BASE + ctx["route"],
                                ctx.get("headings") or [], ctx.get("body") or "")
 
 
 def search_record_parts(locale: str, title: str, url: str, headings: list, body_html: str) -> dict:
+    from mdrender import extract_plain_text
     text = extract_plain_text(body_html or "")
     return {
         "t": title, "u": url, "l": locale,
@@ -282,20 +336,36 @@ def search_record_parts(locale: str, title: str, url: str, headings: list, body_
     }
 
 
-def update_search_records(updates: dict, removals: dict):
-    by_locale = {loc: load_json(SEARCH_DIR / "records" / f"{loc}.json", {}) for loc in cfg.LOCALES}
-    changed = False
+def update_search_records(updates: dict, removals: dict) -> set[str]:
+    if not updates and not removals:
+        return set()
+    dirty = set()
+    by_locale = {}
     for name, rec in updates.items():
-        by_locale[rec["l"]][name] = rec
-        changed = True
+        loc = rec["l"]
+        dirty.add(loc)
+        if loc not in by_locale:
+            by_locale[loc] = load_json(SEARCH_DIR / "records" / f"{loc}.json", {})
+        by_locale[loc][name] = rec
     for name, loc in removals.items():
-        if name in by_locale.get(loc, {}):
+        dirty.add(loc)
+        if loc not in by_locale:
+            by_locale[loc] = load_json(SEARCH_DIR / "records" / f"{loc}.json", {})
+        if name in by_locale[loc]:
             del by_locale[loc][name]
-            changed = True
-    if changed:
-        for loc in cfg.LOCALES:
-            save_json(SEARCH_DIR / "records" / f"{loc}.json", by_locale[loc])
-    return changed
+    for loc in sorted(dirty):
+        save_json(SEARCH_DIR / "records" / f"{loc}.json", by_locale[loc])
+    return dirty
+
+
+def nav_stamp() -> str:
+    h = hashlib.sha256()
+    h.update((cfg.UPSTREAM / "mkdocs.yml").read_bytes())
+    h.update(repr((cfg.LOCALES, cfg.LOCALE_LABELS, cfg.BASE)).encode())
+    for pth, rel in guide_source_files():
+        st = pth.stat()
+        h.update(rel.encode()); h.update(str(st.st_size).encode()); h.update(str(st.st_mtime_ns).encode())
+    return h.hexdigest()
 
 
 def guide_source_files():
@@ -333,6 +403,7 @@ def crossref_replace(text: str, crossrefs: dict, used: list, missing: list) -> s
 
 
 def render_guide(text: str, rel: str, locale: str, crossrefs: dict, is_home: bool = False):
+    from mdrender import dedupe_ids, extract_plain_text, markdown_to_html, process_headings, rewrite_html_links
     meta, body = split_frontmatter(text)
     title = None
     lines = body.splitlines()
@@ -369,194 +440,327 @@ def render_guide(text: str, rel: str, locale: str, crossrefs: dict, is_home: boo
     return meta if isinstance(meta, dict) else {}, title, desc, html, headings, used, sorted(set(missing))
 
 
+_GUIDE_TASKS = None
+_GUIDE_CROSSREFS = None
+
+
+def _guide_render_worker(index):
+    spec = _GUIDE_TASKS[index]
+    path = Path(spec["path"])
+    text = path.read_text(encoding="utf-8", errors="replace")
+    result = render_guide(text, spec["rel"], spec["locale"], _GUIDE_CROSSREFS,
+                          is_home=(spec["route_rel"] == "/"))
+    return index, result
+
+
 def phase_content(manifest: dict, force: bool = False, report_path: Path | None = None) -> dict:
     t0 = time.perf_counter()
     timings = {}
     api_current = load_json(API_CURRENT, {})
-    crossrefs = load_json(API_DIR / "crossrefs.json", {})
-    navs, orders = parse_nav()
-    for loc, nav in navs.items():
-        save_json(SITE_DIR / "nav" / f"{loc}.json", nav)
-    save_json(SITE_DIR / "site.json", {
-        "base": cfg.BASE, "title": cfg.SITE_TITLE, "subtitle": cfg.SITE_SUBTITLE,
-        "locales": cfg.LOCALES, "locale_labels": cfg.LOCALE_LABELS,
-        "variant": cfg.VARIANT, "upstream_commit": cfg.UPSTREAM_COMMIT,
-    })
+    if not API_CURRENT.exists():
+        api_current = {}
+    prev_pages = manifest.get("pages", {})
+    old_names = set(prev_pages.keys())
+    new_pages = {}
+    search_updates = {}
+    search_removals = {}
+    rendered = 0
+    skipped = 0
+    english_changed = False
+    manifest_changed = False
+    missing_crossrefs = set()
+
+    # Assets/site metadata (small; write only when changed)
     asset_version = ""
     for asset_name in ("site.css", "site.js"):
         ap = cfg.PUBLIC / "assets" / asset_name
         if ap.exists():
             asset_version += sha256_file(ap)
     asset_version = sha256_text(asset_version)[:12]
-    save_json(SITE_DIR / "assets.json", {
+    if save_json(SITE_DIR / "site.json", {
+        "base": cfg.BASE,
+        "origin": cfg.SITE_ORIGIN, "title": cfg.SITE_TITLE, "subtitle": cfg.SITE_SUBTITLE,
+        "locales": cfg.LOCALES, "locale_labels": cfg.LOCALE_LABELS,
+        "variant": cfg.VARIANT, "upstream_commit": cfg.UPSTREAM_COMMIT,
+    }):
+        manifest_changed = True
+    if save_json(SITE_DIR / "assets.json", {
         "version": asset_version,
         "css_url": cfg.BASE + "/assets/site.css?v=" + asset_version,
         "js_url": cfg.BASE + "/assets/site.js?v=" + asset_version,
-    })
+    }):
+        manifest_changed = True
 
-    prev_pages = manifest.get("pages", {})
-    new_pages = {}
-    search_updates = {}
-    search_removals = {}
-    rendered = skipped = 0
-    missing_crossrefs = set()
+    # Navigation (cached unless source structure/titles change or files missing)
+    t_nav = time.perf_counter()
+    nstamp = nav_stamp()
+    nav_files_ok = all((SITE_DIR / "nav" / f"{loc}.json").exists() for loc in cfg.LOCALES)
+    if force or not nav_files_ok or manifest.get("nav_stamp") != nstamp or not manifest.get("nav_order"):
+        navs, orders = parse_nav()
+        for loc, nav in navs.items():
+            save_json(SITE_DIR / "nav" / f"{loc}.json", nav)
+        manifest["nav_order"] = orders
+        manifest["nav_stamp"] = nstamp
+        manifest_changed = True
+    else:
+        orders = manifest.get("nav_order", {})
+    timings["nav"] = round(time.perf_counter() - t_nav, 4)
 
-    # Guide specs
+    # Precompute prev/next maps once per locale
+    nav_neighbors = {}
+    for loc in cfg.LOCALES:
+        order = orders.get(loc) or []
+        hrefs = [h for h, _ in order]
+        titles = {h: t for h, t in order}
+        mp = {}
+        for i, h in enumerate(hrefs):
+            prev_link = {"href": hrefs[i - 1], "title": titles.get(hrefs[i - 1], hrefs[i - 1])} if i > 0 else None
+            next_link = {"href": hrefs[i + 1], "title": titles.get(hrefs[i + 1], hrefs[i + 1])} if i + 1 < len(hrefs) else None
+            mp[h] = (prev_link, next_link)
+        nav_neighbors[loc] = mp
+
+    # Guide and API specifications
     guide_specs = []
-    for p, rel in guide_source_files():
+    for pth, rel in guide_source_files():
         loc = page_locale(rel)
         route = source_to_route(rel)
         route_rel = source_to_route(rel[len(loc) + 1 :], strip_locale=True) if loc != "en" else route
-        guide_specs.append({"path": p, "rel": rel, "locale": loc, "route": route, "route_rel": route_rel,
-                            "name": page_name_for_route(route)})
-    api_specs = []
+        guide_specs.append({"path": pth, "rel": rel, "locale": loc, "route": route,
+                            "route_rel": route_rel, "name": page_name_for_route(route)})
+    api_page_specs = []
     for rel, info in api_current.items():
+        en_route = info["route"]
         for loc in cfg.LOCALES:
-            en_route = info["route"]
             route = en_route if loc == "en" else "/" + loc + en_route
-            name = page_name_for_route(route)
-            api_specs.append({"rel": rel, "locale": loc, "route": route, "route_rel": en_route,
-                              "name": name, "info": info})
-    all_specs = guide_specs + api_specs
-    current_names = {s["name"] for s in all_specs} | {"404"}
+            api_page_specs.append({"rel": rel, "locale": loc, "route": route, "route_rel": en_route,
+                                   "name": page_name_for_route(route), "info": info})
+    current_names = {s["name"] for s in guide_specs} | {s["name"] for s in api_page_specs} | {"404"}
 
+    # Remove stale pages and caches
     for old_name, old_meta in list(prev_pages.items()):
         if old_name not in current_names:
-            try: (ROUTES_DIR / f"{old_name}.json").unlink()
-            except FileNotFoundError: pass
-            try: (BODIES_DIR / f"{old_name}.html").unlink()
-            except FileNotFoundError: pass
+            for fp in (ROUTES_DIR / f"{old_name}.json", BODIES_DIR / f"{old_name}.html",
+                       EXPORT_PLAIN_DIR / (old_name.replace("/", "__") + ".txt")):
+                try:
+                    fp.unlink()
+                except FileNotFoundError:
+                    pass
             search_removals[old_name] = old_meta.get("locale", "en")
+            if old_meta.get("locale", "en") == "en":
+                english_changed = True
             del prev_pages[old_name]
+            manifest_changed = True
+    route_set_changed = old_names != current_names
+
+    # Crossrefs: only load when a guide needs rendering or the index changed
+    crossrefs_path = API_DIR / "crossrefs.json"
+    crossrefs_hash = sha256_file(crossrefs_path)[:24] if crossrefs_path.exists() else ""
+    crossrefs_changed = manifest.get("crossrefs_hash") != crossrefs_hash
+    crossrefs = None
+
+    def get_crossrefs():
+        nonlocal crossrefs
+        if crossrefs is None:
+            crossrefs = load_json(crossrefs_path, {})
+        return crossrefs
 
     # Guides
+    t_guides = time.perf_counter()
+    to_render = []
     for spec in guide_specs:
-        path: Path = spec["path"]; rel = spec["rel"]; locale = spec["locale"]
+        path = spec["path"]; rel = spec["rel"]; locale = spec["locale"]
         route = spec["route"]; route_rel = spec["route_rel"]; name = spec["name"]
         source_hash = sha256_file(path) + RENDERER_VERSION
         prev_meta = prev_pages.get(name)
         ctx_path = ROUTES_DIR / f"{name}.json"
+        body_path = BODIES_DIR / f"{name}.html"
         full_href = cfg.BASE + route
-        prev_link = next_link = None
-        order = orders.get(locale, [])
-        hrefs = [h for h, _ in order]
-        if full_href in hrefs:
-            i = hrefs.index(full_href)
-            titles = {h: t for h, t in order}
-            if i > 0:
-                prev_link = {"href": hrefs[i - 1], "title": titles.get(hrefs[i - 1], hrefs[i - 1])}
-            if i + 1 < len(hrefs):
-                next_link = {"href": hrefs[i + 1], "title": titles.get(hrefs[i + 1], hrefs[i + 1])}
-        need = force or prev_meta is None or prev_meta.get("source_hash") != source_hash or not ctx_path.exists() or (cfg.SHARED_API_BODIES and not (BODIES_DIR / f"{name}.html").exists())
-        # crossref dependency changes
-        if not need and prev_meta:
+        prev_link, next_link = nav_neighbors.get(locale, {}).get(full_href, (None, None))
+        need = (force or prev_meta is None or prev_meta.get("source_hash") != source_hash
+                or not ctx_path.exists() or (cfg.SHARED_API_BODIES and not body_path.exists()))
+        if not need and prev_meta and crossrefs_changed:
             used = prev_meta.get("crossrefs") or []
-            prev_map = {s: prev_meta.get("crossref_map", {}).get(s) for s in used}
-            cur_map = {s: crossrefs.get(s) for s in used}
-            if prev_map != cur_map:
-                need = True
+            if used:
+                cr = get_crossrefs()
+                prev_map = prev_meta.get("crossref_map") or {}
+                if any(cr.get(sym) != prev_map.get(sym) for sym in used):
+                    need = True
         if not need and prev_meta:
-            ctx = load_json(ctx_path, None)
-            if ctx is None:
-                need = True
-            elif ctx.get("prev") != prev_link or ctx.get("next") != next_link:
-                ctx["prev"] = prev_link; ctx["next"] = next_link
-                write_context(name, ctx)
-                search_updates[name] = search_record(ctx)
-                new_pages[name] = prev_meta
-                skipped += 1
-                continue
+            if prev_meta.get("prev") != prev_link or prev_meta.get("next") != next_link:
+                ctx = load_json(ctx_path, None)
+                if ctx is None:
+                    need = True
+                else:
+                    ctx["prev"] = prev_link; ctx["next"] = next_link
+                    write_context(name, ctx)
+                    search_updates[name] = search_record(ctx)
+                    meta = dict(prev_meta); meta["prev"] = prev_link; meta["next"] = next_link
+                    new_pages[name] = meta
+                    manifest_changed = True
+                    skipped += 1
+                    continue
             else:
                 new_pages[name] = prev_meta
                 skipped += 1
                 continue
         if need:
-            text = path.read_text(encoding="utf-8", errors="replace")
-            meta, title, desc, html, headings, used, missing = render_guide(text, rel, locale, crossrefs, is_home=(route_rel == "/"))
-            missing_crossrefs.update(missing)
-            layout = "home" if route_rel == "/" else "guide"
-            body_for_ctx = html
-            body_file = None
-            if cfg.SHARED_API_BODIES:
-                body_file = write_body_file(name, html)
-                body_for_ctx = ""
-            ctx = make_context(name=name, locale=locale, route_rel=route_rel, route_url=route, title=title,
-                               description=desc, body=body_for_ctx, headings=headings, layout=layout,
-                               source_rel=rel, prev=prev_link, next_link=next_link, body_file=body_file)
-            write_context(name, ctx)
-            search_updates[name] = search_record_parts(locale, title, cfg.BASE + route, headings, html)
-            new_pages[name] = {"source_hash": source_hash, "locale": locale, "route": route, "title": title,
-                               "family": "doc", "source": rel, "crossrefs": used,
-                               "crossref_map": {s: crossrefs.get(s) for s in used}}
-            rendered += 1
+            to_render.append((spec, source_hash, prev_link, next_link))
+
+    guide_rendered = {}
+    if to_render:
+        cr = get_crossrefs()
+        if len(to_render) > 4 and hasattr(os, "fork"):
+            import mdrender  # preload once; fork workers share parser module
+            global _GUIDE_TASKS, _GUIDE_CROSSREFS
+            _GUIDE_TASKS = [t[0] for t in to_render]
+            _GUIDE_CROSSREFS = cr
+            import multiprocessing as mp
+            ctxmp = mp.get_context("fork")
+            workers = min(6, os.cpu_count() or 2, len(to_render))
+            with ctxmp.Pool(processes=workers) as pool:
+                for idx, res in pool.map(_guide_render_worker, range(len(to_render))):
+                    guide_rendered[idx] = res
+        else:
+            for idx, (spec, _sh, _p, _n) in enumerate(to_render):
+                text = Path(spec["path"]).read_text(encoding="utf-8", errors="replace")
+                guide_rendered[idx] = render_guide(text, spec["rel"], spec["locale"], cr,
+                                                   is_home=(spec["route_rel"] == "/"))
+
+    for idx, (spec, source_hash, prev_link, next_link) in enumerate(to_render):
+        path = spec["path"]; rel = spec["rel"]; locale = spec["locale"]
+        route = spec["route"]; route_rel = spec["route_rel"]; name = spec["name"]
+        meta, title, desc, html, headings, used, missing = guide_rendered[idx]
+        missing_crossrefs.update(missing)
+        if cfg.VARIANT == "agent":
+            html = minify_html_light(html)
+        layout = "home" if route_rel == "/" else "guide"
+        body_for_ctx = html
+        body_file = None
+        if cfg.SHARED_API_BODIES:
+            body_file = write_body_file(name, html)
+            body_for_ctx = ""
+        ctx = make_context(name=name, locale=locale, route_rel=route_rel, route_url=route, title=title,
+                           description=desc, body=body_for_ctx, headings=headings, layout=layout,
+                           source_rel=rel, prev=prev_link, next_link=next_link, body_file=body_file)
+        ctx["has_mermaid"] = 'class="mermaid"' in html
+        write_context(name, ctx)
+        if locale == "en":
+            write_export_plain(name, title, cfg.BASE + route, html)
+            english_changed = True
+        search_updates[name] = search_record_parts(locale, title, cfg.BASE + route, headings, html)
+        new_pages[name] = {"source_hash": source_hash, "locale": locale, "route": route, "title": title,
+                           "family": "doc", "source": rel, "prev": prev_link, "next": next_link,
+                           "crossrefs": used, "crossref_map": {sym: get_crossrefs().get(sym) for sym in used}}
+        rendered += 1
+        manifest_changed = True
+    timings["guides"] = round(time.perf_counter() - t_guides, 3)
 
     # API pages
+    t_api = time.perf_counter()
     api_previous = manifest.get("api_files", {})
-    api_changed = set()
-    for rel, info in api_current.items():
-        prev = api_previous.get(rel)
-        if force or not prev or prev.get("hash") != info["hash"]:
-            api_changed.add(rel)
-    for spec in api_specs:
+    api_body_cache = {}
+    for spec in api_page_specs:
         rel = spec["rel"]; locale = spec["locale"]; route = spec["route"]
         route_rel = spec["route_rel"]; name = spec["name"]; info = spec["info"]
         prev_meta = prev_pages.get(name)
         ctx_path = ROUTES_DIR / f"{name}.json"
-        body_path = API_DIR / "pages" / (info["route_name"] + ".json")
-        body_data = load_json(body_path, None)
-        if body_data is None:
-            # missing page body; API phase should have generated it
-            continue
-        need = force or prev_meta is None or prev_meta.get("source_hash") != info["hash"] or not ctx_path.exists() or (cfg.SHARED_API_BODIES and not (BODIES_DIR / f"{name}.html").exists())
+        body_path = BODIES_DIR / f"{name}.html"
+        source_hash = info["hash"]
+        need = (force or prev_meta is None or prev_meta.get("source_hash") != source_hash
+                or not ctx_path.exists() or (cfg.SHARED_API_BODIES and not body_path.exists()))
         if not need and prev_meta:
             new_pages[name] = prev_meta
             skipped += 1
             continue
+        body_json_path = API_DIR / "pages" / (info["route_name"] + ".json")
+        if rel not in api_body_cache:
+            api_body_cache[rel] = load_json(body_json_path, None)
+        body_data = api_body_cache[rel]
+        if body_data is None:
+            raise SystemExit(f"missing generated API body for {rel}; re-run API extraction")
         body_html = localize_body(body_data.get("body", ""), locale)
+        if cfg.VARIANT == "agent":
+            body_html = minify_html_light(body_html)
         body_for_ctx = body_html
         body_file = None
         if cfg.SHARED_API_BODIES:
             body_file = write_body_file(name, body_html)
             body_for_ctx = ""
+        title = body_data.get("title", info.get("title", rel))
         ctx = make_context(name=name, locale=locale, route_rel=route_rel, route_url=route,
-                           title=body_data.get("title", info.get("title", rel)),
-                           description=body_data.get("description", ""), body=body_for_ctx,
-                           headings=body_data.get("headings", []), layout="api", source_rel=rel,
-                           prev=None, next_link=None, body_file=body_file)
+                           title=title, description=body_data.get("description", ""),
+                           body=body_for_ctx, headings=body_data.get("headings", []), layout="api",
+                           source_rel=rel, prev=None, next_link=None, body_file=body_file)
         write_context(name, ctx)
-        search_updates[name] = search_record_parts(locale, body_data.get("title", info.get("title", rel)),
-                                                   cfg.BASE + route, body_data.get("headings", []), body_html)
-        new_pages[name] = {"source_hash": info["hash"], "locale": locale, "route": route,
-                           "title": body_data.get("title", info.get("title", rel)),
-                           "family": "api", "source": rel}
+        if locale == "en":
+            write_export_plain(name, title, cfg.BASE + route, body_html)
+            english_changed = True
+        search_updates[name] = search_record_parts(locale, title, cfg.BASE + route,
+                                                   body_data.get("headings", []), body_html)
+        new_pages[name] = {"source_hash": source_hash, "locale": locale, "route": route,
+                           "title": title, "family": "api", "source": rel}
         rendered += 1
-    manifest["api_files"] = {rel: {"hash": info["hash"], "route_name": info["route_name"],
-                                   "route": info["route"], "title": info["title"]}
-                             for rel, info in api_current.items()}
+        manifest_changed = True
+    timings["api"] = round(time.perf_counter() - t_api, 3)
+    new_api_files = {rel: {"hash": info["hash"], "route_name": info["route_name"],
+                           "route": info["route"], "title": info["title"]}
+                     for rel, info in api_current.items()}
+    if new_api_files != api_previous:
+        manifest["api_files"] = new_api_files
+        manifest_changed = True
+    # drop stale API body caches if any remain
+    if api_previous:
+        for rel in set(api_previous) - set(api_current):
+            old = api_previous.get(rel) or {}
+            rn = old.get("route_name")
+            if rn:
+                try:
+                    (API_DIR / "pages" / (rn + ".json")).unlink()
+                except FileNotFoundError:
+                    pass
 
-    # 404 always refreshed (cheap)
+    # 404 page: only rewrite when changed or missing
     body404 = ('<p>This page was not found. The documentation route may have moved or no longer exists.</p>'
                '<p><a href="' + cfg.BASE + '/">Return to the documentation home</a></p>')
-    ctx404 = make_context(name="404", locale="en", route_rel="404", route_url="/404.html", title="Page not found",
-                          description="Page not found", body=body404, headings=[], layout="notfound", source_rel="")
-    write_context("404", ctx404)
-    new_pages["404"] = {"source_hash": sha256_text(body404) + RENDERER_VERSION, "locale": "en",
-                        "route": "/404.html", "title": "Page not found", "family": "notfound", "source": ""}
-    manifest["pages"] = new_pages
+    h404 = sha256_text(body404) + RENDERER_VERSION
+    prev404 = prev_pages.get("404")
+    if force or prev404 is None or prev404.get("source_hash") != h404 or not (ROUTES_DIR / "404.json").exists():
+        ctx404 = make_context(name="404", locale="en", route_rel="404", route_url="/404.html",
+                              title="Page not found", description="Page not found", body=body404,
+                              headings=[], layout="notfound", source_rel="")
+        write_context("404", ctx404)
+        new_pages["404"] = {"source_hash": h404, "locale": "en", "route": "/404.html",
+                            "title": "Page not found", "family": "notfound", "source": ""}
+        rendered += 1
+        english_changed = True
+        manifest_changed = True
+    else:
+        new_pages["404"] = prev404
+        skipped += 1
+
+    if crossrefs_changed:
+        manifest["crossrefs_hash"] = crossrefs_hash
+        manifest_changed = True
     manifest["missing_crossrefs"] = sorted(missing_crossrefs)
 
-    entries = [{"name": name, "title": new_pages[name].get("title", name), "template": "templates/page.html"}
-               for name in sorted(new_pages)]
-    write_if_changed(TRACKED, json.dumps({"tracked": entries}, ensure_ascii=False, separators=(",", ":")))
-    rows = [{"name": name, "route": new_pages[name].get("route"), "locale": new_pages[name].get("locale"),
-             "family": new_pages[name].get("family"), "title": new_pages[name].get("title"),
-             "source": new_pages[name].get("source")} for name in sorted(new_pages)]
-    write_if_changed(GEN / "routes.jsonl", "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
-    update_search_records(search_updates, search_removals)
-    timings["total"] = round(time.perf_counter() - t0, 3)
+    manifest["pages"] = new_pages
+    if rendered or route_set_changed or force or not TRACKED.exists() or not (GEN / "routes.jsonl").exists():
+        entries = [{"name": name, "title": new_pages[name].get("title", name), "template": "templates/page.html"}
+                   for name in sorted(new_pages)]
+        write_if_changed(TRACKED, json.dumps({"tracked": entries}, ensure_ascii=False, separators=(",", ":")))
+        rows = [{"name": name, "route": new_pages[name].get("route"), "locale": new_pages[name].get("locale"),
+                 "family": new_pages[name].get("family"), "title": new_pages[name].get("title"),
+                 "source": new_pages[name].get("source")} for name in sorted(new_pages)]
+        write_if_changed(GEN / "routes.jsonl", "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n")
+
+    t_s = time.perf_counter()
+    search_locales = update_search_records(search_updates, search_removals)
+    timings["search_records"] = round(time.perf_counter() - t_s, 4)
+    timings["total"] = round(time.perf_counter() - t0, 4)
     result = {"pages": len(new_pages), "rendered": rendered, "skipped": skipped,
-              "api_files": len(api_current), "missing_crossrefs": len(missing_crossrefs),
-              "timings": timings}
+              "api_files": len(api_current), "route_set_changed": route_set_changed,
+              "english_changed": english_changed, "manifest_changed": manifest_changed,
+              "search_locales": sorted(search_locales), "timings": timings}
     if report_path:
         save_json(report_path, result)
     return result

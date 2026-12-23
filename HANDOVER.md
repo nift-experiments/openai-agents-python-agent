@@ -314,12 +314,12 @@ Then read feature documentation only when the task requires it, for example:
 
 Prefer documented Nift behaviour and the existing project structure over guessing based on another website generator or framework.
 
+## Current project handover — openai-agents-python-agent (agent)
 
-## Current project handover — openai-agents-python (agent)
+- Round-two status: optimisation, parity, repeated benchmarks, browser/axe, dev/HMR comparison, nginx/wrk/Lighthouse, cross-machine portability, verification and repo docs complete.
+- Pinned Nift: v4.20.0, SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`; upstream `14970b205abd4c1871aa3cee77fc1fe2c87293a9` (see `evidence/baseline/summary.json`; MIT).
+- Exact 1,173-page route parity; final `scripts/verify.py` passed with 0 issues (`investigation/verification-report.json`).
+- Metrics: cold 9.71 s / 105.6 MiB; warm median 1.86 s / 23.8 MiB; no-change 0.26 s; ready 0.77 s dev server; edit-to-DOM 1.11 s (full-page live reload). Full evidence: `evidence/benchmarks/nift-v420.json`, `evidence/benchmarks/round2-suite.json`, `evidence/benchmarks/logs/`.
+- Recommended config: `hash` mode; recovery via `nift build --repair`. `scripts/dev.py` provides watch + SSE full-page reload (not HMR).
+- Remaining limitations/divergences: `investigation/KNOWN-DIVERGENCES.md`. Independent experiment; no OpenAI contact, issues or PRs.
 
-- Status: migration, optimisation, verification and benchmarks complete (see `investigation/STATUS.md`, `README.md`).
-- Pinned Nift: v4.20.0, SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`; upstream `14970b205abd4c1871aa3cee77fc1fe2c87293a9` (MIT).
-- Exact route parity: 1,173 HTML pages; `scripts/verify.py` passed with 0 issues (see `investigation/verification-report.json`).
-- Recommended Nift incremental mode: `hash` (`.nift/config.json`). Nift build after interruption: `nift build --repair`.
-- Measured warm full median 2.85 s / 61.38 MiB; no-change median 1.61 s; cold clean 14.88 s / 96.89 MiB; upstream baseline 236.92 s / 627.5 MiB. Raw evidence: `evidence/benchmarks/nift-v420.json`, `evidence/benchmarks/logs/`, `evidence/baseline/`, `evidence/HARDWARE.txt`, `evidence/PROVISIONING.md`.
-- Remaining limitations/divergences are listed in `investigation/KNOWN-DIVERGENCES.md`; this is an independent experiment, not an official OpenAI deployment. No OpenAI contacts, issues or pull requests were made.

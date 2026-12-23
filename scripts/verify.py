@@ -327,6 +327,32 @@ def main():
         if missing_anchors:
             issues.append(f"{len(missing_anchors)} internal links point to missing anchors (e.g. {missing_anchors[:3]})")
 
+    # Functional parity checks: Mermaid loading, source links, annotations, hero/steps (TS)
+    parity = {}
+    if cfg.MODE == "py":
+        mpage = PUBLIC / "sandbox/guide/index.html"
+        mraw = mpage.read_text(encoding="utf-8", errors="replace") if mpage.exists() else ""
+        parity["mermaid_runtime_present"] = "mermaid.min.js" in mraw and 'class="mermaid"' in mraw
+        apage = PUBLIC / "agents/index.html"
+        parity["mermaid_runtime_scoped"] = apage.exists() and "mermaid.min.js" not in apage.read_text(encoding="utf-8", errors="replace")
+        cpage = PUBLIC / "context/index.html"
+        craw = cpage.read_text(encoding="utf-8", errors="replace") if cpage.exists() else ""
+        parity["code_annotations_source_present"] = "(1)!" in craw and "enhanceCodeAnnotations" in (PUBLIC / "assets/site.js").read_text(encoding="utf-8", errors="replace")
+        rap = PUBLIC / "ref/agent/index.html"
+        rraw = rap.read_text(encoding="utf-8", errors="replace") if rap.exists() else ""
+        parity["api_source_links_present"] = "github.com/openai/openai-agents-python/blob/" in rraw
+        for k, v in parity.items():
+            if not v: issues.append(f"functional parity check failed: {k}")
+    else:
+        raw = (PUBLIC / "index.html").read_text(encoding="utf-8", errors="replace")
+        parity["hero_code_tabs"] = "hero-split" in raw and "hero-tabs" in raw
+        qpage = PUBLIC / "guides/quickstart/index.html"
+        qraw = qpage.read_text(encoding="utf-8", errors="replace") if qpage.exists() else ""
+        parity["steps_single_list"] = 'class="steps"><ol>' in qraw
+        for k, v in parity.items():
+            if not v: issues.append(f"functional parity check failed: {k}")
+    report["checks"]["functional_parity"] = parity
+
     report["issues"] = issues
     report["warnings"] = warnings
     report["seconds"] = round(time.perf_counter() - t0, 3)

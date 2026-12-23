@@ -29,9 +29,17 @@ CURRENT_PATH = GEN / "state" / "api-current.json"
 DOCS = cfg.DOCS_ROOT
 UPSTREAM = cfg.UPSTREAM
 
+SOURCE_BASE = "https://github.com/openai/openai-agents-python/blob/" + cfg.UPSTREAM_COMMIT
 CROSSREF_RE = re.compile(r"\[([^\]]+)\]\[([A-Za-z_][\w.]*)\]")
 H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.M)
 DIRECTIVE_RE = re.compile(r"^:::\s+([A-Za-z_][\w.]*)\s*$")
+_FILE_REL_CACHE = {}
+_ALIAS_CACHE = {}
+_KIND_CACHE = {}
+_LABEL_CACHE = {}
+_FILE_HASH_CACHE = {}
+_OWN_MEMBERS_CACHE = {}
+_INHERITED_CACHE = {}
 
 
 def sha256_text(t: str) -> str:
@@ -39,7 +47,19 @@ def sha256_text(t: str) -> str:
 
 
 def sha256_file(p: Path) -> str:
-    return sha256_text(p.read_text(encoding="utf-8", errors="replace"))
+    key = str(p)
+    if key in _FILE_HASH_CACHE:
+        return _FILE_HASH_CACHE[key]
+    try:
+        h = hashlib.sha256()
+        with p.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        v = h.hexdigest()
+    except Exception:
+        v = "MISSING"
+    _FILE_HASH_CACHE[key] = v
+    return v
 
 
 def write_if_changed(p: Path, text: str) -> bool:
@@ -72,39 +92,56 @@ def resolve_path(root, path: str):
 
 
 def kind_name(obj) -> str:
+    k = id(obj)
+    if k in _KIND_CACHE:
+        return _KIND_CACHE[k]
     try:
-        return obj.kind.name.lower()
+        v = obj.kind.name.lower()
     except Exception:
-        return "object"
+        v = "object"
+    _KIND_CACHE[k] = v
+    return v
 
 
 def file_rel(obj) -> str | None:
-    for attr in ("filepath",):
-        try:
-            fp = getattr(obj, attr, None)
-            if fp:
-                p = Path(fp)
-                try:
-                    return p.resolve().relative_to(UPSTREAM.resolve()).as_posix()
-                except Exception:
-                    return str(p)
-        except Exception:
-            pass
-    return None
+    k = id(obj)
+    if k in _FILE_REL_CACHE:
+        return _FILE_REL_CACHE[k]
+    rel = None
+    try:
+        fp = getattr(obj, "filepath", None)
+        if fp:
+            p = Path(fp)
+            try:
+                rel = p.resolve().relative_to(UPSTREAM.resolve()).as_posix()
+            except Exception:
+                rel = str(p)
+    except Exception:
+        rel = None
+    _FILE_REL_CACHE[k] = rel
+    return rel
 
 
 def resolve_alias(obj):
     if obj is None:
         return None
+    k = id(obj)
+    if k in _ALIAS_CACHE:
+        return _ALIAS_CACHE[k]
+    r = obj
     if getattr(obj, "is_alias", False):
         try:
-            return obj.final_target
+            r = obj.final_target
         except Exception:
-            return None
-    return obj
+            r = None
+    _ALIAS_CACHE[k] = r
+    return r
 
 
 def label_text(obj) -> str:
+    k0 = id(obj)
+    if k0 in _LABEL_CACHE:
+        return _LABEL_CACHE[k0]
     try:
         labels = set(obj.labels)
     except Exception:
@@ -121,11 +158,14 @@ def label_text(obj) -> str:
     if k == "attribute":
         return "attribute"
     if k in ("type_alias", "typealias"):
-        return "type alias"
-    return k.replace("_", " ")
+        v = "type alias"
+    else:
+        v = k.replace("_", " ")
+    _LABEL_CACHE[k0] = v
+    return v
 
 
-def render_md_with_crossrefs(text: str, crossrefs: dict, missing: list | None = None) -> str:
+def render_md_with_crossrefs(text: str, crossrefs: dict, missing: list | None = None, used: list | None = None) -> str:
     def repl(m):
         label, sym = m.group(1), m.group(2)
         target = crossrefs.get(sym)
@@ -133,20 +173,22 @@ def render_md_with_crossrefs(text: str, crossrefs: dict, missing: list | None = 
             if missing is not None:
                 missing.append(sym)
             return label
+        if used is not None:
+            used.append(sym)
         return f"[{label}]({target['route']}#{target['id']})"
     text = CROSSREF_RE.sub(repl, text)
     return markdown_to_html(text)
 
 
-def inline_md(text: str, crossrefs: dict, missing: list | None = None) -> str:
-    h = render_md_with_crossrefs(text or "", crossrefs, missing)
+def inline_md(text: str, crossrefs: dict, missing: list | None = None, used: list | None = None) -> str:
+    h = render_md_with_crossrefs(text or "", crossrefs, missing, used)
     h = h.strip()
     if h.startswith("<p>") and h.endswith("</p>") and h.count("<p>") == 1:
         return h[3:-4]
     return h
 
 
-def render_docstring(obj, crossrefs: dict, missing: list | None = None) -> str:
+def render_docstring(obj, crossrefs: dict, missing: list | None = None, used: list | None = None) -> str:
     doc = getattr(obj, "docstring", None)
     if not doc:
         return ""
@@ -156,12 +198,12 @@ def render_docstring(obj, crossrefs: dict, missing: list | None = None) -> str:
     except Exception:
         sections = []
     if not sections:
-        return f'<div class="doc-contents">{render_md_with_crossrefs(doc.value, crossrefs, missing)}</div>'
+        return f'<div class="doc-contents">{render_md_with_crossrefs(doc.value, crossrefs, missing, used)}</div>'
     for sec in sections:
         k = getattr(sec.kind, "name", str(sec.kind)).lower()
         val = sec.value
         if k == "text":
-            parts.append(render_md_with_crossrefs(str(val), crossrefs, missing))
+            parts.append(render_md_with_crossrefs(str(val), crossrefs, missing, used))
         elif k in ("parameters", "other_parameters", "attributes"):
             rows = []
             for p in val or []:
@@ -169,7 +211,7 @@ def render_docstring(obj, crossrefs: dict, missing: list | None = None) -> str:
                 ann = getattr(p, "annotation", None)
                 ann_s = html.escape(str(ann)) if ann not in (None, "") else ""
                 default = getattr(p, "default", None)
-                desc = inline_md(str(getattr(p, "description", "") or ""), crossrefs, missing)
+                desc = inline_md(str(getattr(p, "description", "") or ""), crossrefs, missing, used)
                 meta = []
                 if ann_s:
                     meta.append(f"<code>{ann_s}</code>")
@@ -185,7 +227,7 @@ def render_docstring(obj, crossrefs: dict, missing: list | None = None) -> str:
             rows = []
             for r in items:
                 ann = getattr(r, "annotation", None)
-                desc = inline_md(str(getattr(r, "description", "") or ""), crossrefs, missing)
+                desc = inline_md(str(getattr(r, "description", "") or ""), crossrefs, missing, used)
                 ann_html = f' <code>{html.escape(str(ann))}</code>' if ann not in (None, "") else ""
                 rows.append(f"<li>{desc}{ann_html}</li>")
             if rows:
@@ -194,17 +236,17 @@ def render_docstring(obj, crossrefs: dict, missing: list | None = None) -> str:
             rows = []
             for r in val or []:
                 ann = getattr(r, "annotation", None)
-                desc = inline_md(str(getattr(r, "description", "") or ""), crossrefs, missing)
+                desc = inline_md(str(getattr(r, "description", "") or ""), crossrefs, missing, used)
                 ann_html = f'<code>{html.escape(str(ann))}</code> ' if ann not in (None, "") else ""
                 rows.append(f"<li>{ann_html}– {desc}</li>")
             if rows:
                 parts.append(f'<div class="doc-section"><p class="doc-section-title">Raises</p><ul class="param-list">{"".join(rows)}</ul></div>')
         elif k in ("examples", "example"):
             txt = val if isinstance(val, str) else "\n\n".join(getattr(x, "value", str(x)) for x in (val or []))
-            parts.append(f'<div class="doc-section"><p class="doc-section-title">Examples</p>{render_md_with_crossrefs(str(txt), crossrefs, missing)}</div>')
+            parts.append(f'<div class="doc-section"><p class="doc-section-title">Examples</p>{render_md_with_crossrefs(str(txt), crossrefs, missing, used)}</div>')
         else:
             txt = val if isinstance(val, str) else str(val)
-            parts.append(render_md_with_crossrefs(txt, crossrefs, missing))
+            parts.append(render_md_with_crossrefs(txt, crossrefs, missing, used))
     body = "".join(parts)
     return f'<div class="doc-contents">{body}</div>'
 
@@ -241,6 +283,9 @@ PUBLIC_KINDS = {"class", "function", "attribute", "type_alias", "typealias", "pr
 
 
 def own_public_members(obj):
+    key = id(obj)
+    if key in _OWN_MEMBERS_CACHE:
+        return _OWN_MEMBERS_CACHE[key]
     out = []
     for name, member in getattr(obj, "members", {}).items():
         if name.startswith("_"):
@@ -254,10 +299,14 @@ def own_public_members(obj):
             continue
         if k in PUBLIC_KINDS:
             out.append((name, member))
+    _OWN_MEMBERS_CACHE[key] = out
     return out
 
 
 def inherited_public_members(obj):
+    key = id(obj)
+    if key in _INHERITED_CACHE:
+        return _INHERITED_CACHE[key]
     out = []
     own = set(getattr(obj, "members", {}).keys())
     try:
@@ -273,6 +322,7 @@ def inherited_public_members(obj):
         k = kind_name(target)
         if k in PUBLIC_KINDS:
             out.append((name, target, alias))
+    _INHERITED_CACHE[key] = out
     return out
 
 
@@ -339,18 +389,26 @@ def parse_ref_stub(rel: str, text: str) -> tuple[str, list, list[str]]:
                 opt_lines.append(lines[i])
                 i += 1
             members = []
+            options = {}
             in_members = False
             for ol in opt_lines:
                 s = ol.strip()
                 if s.startswith("members:"):
                     in_members = True
                     continue
+                if s.startswith("show_source:"):
+                    val = s.split(":", 1)[1].strip().lower()
+                    options["show_source"] = val not in ("false", "no", "0")
+                    in_members = False
+                    continue
                 if in_members:
                     if s.startswith("- "):
                         members.append(s[2:].strip())
                     elif s and not s.startswith("#"):
                         in_members = False
-            segments.append(("api", path, None, {"members": members} if members else {}))
+            if members:
+                options["members"] = members
+            segments.append(("api", path, None, options))
             continue
         if line.startswith("# ") and not title:
             title = re.sub(r"`([^`]*)`", r"\1", line[2:].strip())
@@ -421,7 +479,7 @@ def collect_api_entries(obj, anchor_prefix, route, inherited=True):
     return entries, deps
 
 
-def render_object(obj, anchor: str, level: int, route: str, crossrefs: dict, missing: list, inherited=True, prefix: str | None = None, seen: set | None = None) -> str:
+def render_object(obj, anchor: str, level: int, route: str, crossrefs: dict, missing: list, used: list | None = None, inherited=True, prefix: str | None = None, seen: set | None = None, show_source: bool = True) -> str:
     seen = seen or set()
     obj = resolve_alias(obj)
     if obj is None:
@@ -435,13 +493,21 @@ def render_object(obj, anchor: str, level: int, route: str, crossrefs: dict, mis
     if prefix:
         display = prefix
     lvl = max(2, min(6, level))
+    source_link = ""
+    if show_source:
+        fr = file_rel(obj)
+        lineno = getattr(obj, "lineno", None)
+        if fr and lineno:
+            end = getattr(obj, "endlineno", None)
+            frag = f"#L{lineno}" + (f"-L{end}" if end and end != lineno else "")
+            source_link = f'<a class="source-link" href="{html.escape(SOURCE_BASE + "/" + fr + frag)}" rel="nofollow noreferrer">source</a>'
     heading = (
         f'<h{lvl} id="{html.escape(anchor)}" class="doc-heading">'
         f'<span class="doc-object-name">{html.escape(str(display))}</span>'
-        f'<span class="doc-kind">{html.escape(label_text(obj))}</span></h{lvl}>'
+        f'<span class="doc-kind">{html.escape(label_text(obj))}</span>{source_link}</h{lvl}>'
     )
     sig = signature_html(obj)
-    doc = render_docstring(obj, crossrefs, missing)
+    doc = render_docstring(obj, crossrefs, missing, used)
     parts = [f'<section class="api-object api-{k}">{heading}{sig}{doc}']
     if k == "module":
         for name, member in own_public_members(obj):
@@ -449,21 +515,21 @@ def render_object(obj, anchor: str, level: int, route: str, crossrefs: dict, mis
             if mr is None:
                 continue
             ma = getattr(mr, "path", None) or (anchor + "." + name)
-            parts.append(render_object(mr, ma, lvl + 1, route, crossrefs, missing, inherited=inherited, seen=seen))
+            parts.append(render_object(mr, ma, lvl + 1, route, crossrefs, missing, used, inherited=inherited, seen=seen, show_source=show_source))
     elif k == "class":
         for name, member in own_public_members(obj):
             ma = anchor + "." + name
             mr = resolve_alias(member)
             if mr is None:
                 continue
-            parts.append(render_object(mr, ma, lvl + 1, route, crossrefs, missing, inherited=False, seen=seen))
+            parts.append(render_object(mr, ma, lvl + 1, route, crossrefs, missing, used, inherited=False, seen=seen, show_source=show_source))
         if inherited:
             for name, member, al in inherited_public_members(obj):
                 ma = anchor + "." + name
                 mr = resolve_alias(member)
                 if mr is None:
                     continue
-                inh = render_object(mr, ma, lvl + 1, route, crossrefs, missing, inherited=False, seen=seen)
+                inh = render_object(mr, ma, lvl + 1, route, crossrefs, missing, used, inherited=False, seen=seen, show_source=show_source)
                 if inh:
                     base_path = getattr(al, "path", "")
                     inh = inh.replace('</section>', f'<p class="inherited-note">Inherited from <code>{html.escape(str(base_path))}</code></p></section>', 1)
@@ -498,7 +564,7 @@ def build_plan(rel: str, root) -> PagePlan:
             if target is None:
                 plan.warnings.append(f"unresolved alias directive {path}")
                 continue
-            plan.segments.append(("api", path, obj, options))
+            plan.segments.append(("api", path, None, options))
             if kind_name(target) == "module":
                 members = options.get("members") or []
                 if members:
@@ -544,14 +610,16 @@ def source_route_name(rel: str) -> str:
     return r + "/index"
 
 
-def render_plan(plan: PagePlan, root, crossrefs: dict) -> dict:
+def render_plan(plan: PagePlan, root, crossrefs: dict):
     missing = []
+    used = []
     blocks = []
     for seg in plan.segments:
         if seg[0] == "md":
             blocks.append(("md", seg[1]))
         else:
-            _, path, obj, options = seg
+            _, path, _obj, options = seg
+            obj = resolve_path(root, path)
             target = resolve_alias(obj)
             html_parts = []
             if kind_name(target) == "module":
@@ -563,17 +631,17 @@ def render_plan(plan: PagePlan, root, crossrefs: dict) -> dict:
                         if mr is None:
                             continue
                         anchor = getattr(mr, "path", None) or f"{target.path}.{name}"
-                        html_parts.append(render_object(mr, anchor, 3, plan.route, crossrefs, missing, inherited=True))
+                        html_parts.append(render_object(mr, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True)))
                 else:
                     for name, member in own_public_members(target):
                         mr = resolve_alias(member)
                         if mr is None:
                             continue
                         anchor = getattr(mr, "path", None) or f"{target.path}.{name}"
-                        html_parts.append(render_object(mr, anchor, 3, plan.route, crossrefs, missing, inherited=True))
+                        html_parts.append(render_object(mr, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True)))
             else:
                 anchor = getattr(target, "path", None) or path
-                html_parts.append(render_object(target, anchor, 3, plan.route, crossrefs, missing, inherited=True))
+                html_parts.append(render_object(target, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True)))
             blocks.append(("api", "".join(html_parts)))
     # Replace directives with tokens so prose headings are processed without touching API headings.
     md_parts = []
@@ -587,10 +655,14 @@ def render_plan(plan: PagePlan, root, crossrefs: dict) -> dict:
             md_parts.append(f"\n\n{token}\n\n")
     md_text = "\n\n".join(x for x in md_parts if x is not None)
     # resolve crossrefs in prose
-    md_text = CROSSREF_RE.sub(lambda m: (
-        f"[{m.group(1)}]({crossrefs[m.group(2)]['route']}#{crossrefs[m.group(2)]['id']})"
-        if m.group(2) in crossrefs else (missing.append(m.group(2)) or m.group(1))
-    ), md_text)
+    def _prose_crossref(m):
+        sym = m.group(2)
+        if sym in crossrefs:
+            used.append(sym)
+            return f"[{m.group(1)}]({crossrefs[sym]['route']}#{crossrefs[sym]['id']})"
+        missing.append(sym)
+        return m.group(1)
+    md_text = CROSSREF_RE.sub(_prose_crossref, md_text)
     prose_html = markdown_to_html(md_text)
     prose_html, headings = process_headings(prose_html)
     for idx, block_html in enumerate(api_html):
@@ -606,7 +678,30 @@ def render_plan(plan: PagePlan, root, crossrefs: dict) -> dict:
     desc = ""
     plain = extract_plain_text(prose_html)
     desc = re.sub(r"\s+", " ", plain)[:180].strip()
-    return {"title": plan.title, "description": desc, "body": prose_html, "headings": all_headings, "missing_crossrefs": sorted(set(missing))}
+    used_map = {sym: crossrefs[sym] for sym in sorted(set(used))}
+    return {"title": plan.title, "description": desc, "body": prose_html, "headings": all_headings, "missing_crossrefs": sorted(set(missing))}, used_map
+
+
+_PLAN_RELS = None
+_PLAN_ROOT = None
+
+
+def _plan_worker(index):
+    rel = _PLAN_RELS[index]
+    try:
+        return build_plan(rel, _PLAN_ROOT)
+    except Exception as e:
+        return {"__error__": f"{rel}: {e}"}
+
+
+_FORK_PLANS = None
+_FORK_ROOT = None
+_FORK_CROSSREFS = None
+
+
+def _render_fork_worker(index):
+    data, used_map = render_plan(_FORK_PLANS[index], _FORK_ROOT, _FORK_CROSSREFS)
+    return index, data, used_map
 
 
 def main():
@@ -619,21 +714,55 @@ def main():
     CURRENT_PATH.parent.mkdir(parents=True, exist_ok=True)
     state = json.loads(STATE_PATH.read_text()) if STATE_PATH.exists() else {}
     pages_state = state.get("pages", {})
+    code_version = sha256_file(Path(__file__))[:16] + sha256_file(ROOT / "scripts" / "mdrender.py")[:16]
+    code_changed = state.get("code_hash") != code_version
+    t_load = time.perf_counter()
     root = griffe.load("agents", search_paths=[str(cfg.SRC_ROOT)], docstring_parser="google", resolve_aliases=True, resolve_external=True, allow_inspection=False)
+    load_seconds = round(time.perf_counter() - t_load, 3)
     ref_files = sorted((DOCS / "ref").rglob("*.md"))
     rels = [p.relative_to(DOCS).as_posix() for p in ref_files]
+    t_plan = time.perf_counter()
     plans = []
-    for rel in rels:
-        try:
-            plans.append(build_plan(rel, root))
-        except Exception as e:
-            print(f"plan failed {rel}: {e}", file=sys.stderr)
+    if len(rels) > 8 and hasattr(os, "fork"):
+        global _PLAN_RELS, _PLAN_ROOT
+        _PLAN_RELS = rels
+        _PLAN_ROOT = root
+        import multiprocessing as mp
+        ctxp = mp.get_context("fork")
+        with ctxp.Pool(processes=min(6, os.cpu_count() or 2, len(rels))) as pool:
+            results = pool.map(_plan_worker, range(len(rels)))
+        for res in results:
+            if isinstance(res, PagePlan):
+                plans.append(res)
+            else:
+                print(f"plan failed {res.get('__error__')}", file=sys.stderr)
+    else:
+        for rel in rels:
+            try:
+                plans.append(build_plan(rel, root))
+            except Exception as e:
+                print(f"plan failed {rel}: {e}", file=sys.stderr)
+    plan_seconds = round(time.perf_counter() - t_plan, 3)
     # Build crossref mapping (first published page wins)
     crossrefs = {}
     for plan in plans:
         for path, anchor, route in plan.entries:
             if path and path not in crossrefs:
                 crossrefs[path] = {"route": route, "id": anchor}
+    # Module paths used as cross-reference targets link to their reference page.
+    for plan in plans:
+        for seg in plan.segments:
+            if seg[0] != "api":
+                continue
+            path = seg[1]
+            if path in crossrefs:
+                continue
+            route_entries = [x for x in plan.entries if x[2] == plan.route]
+            if route_entries:
+                _, anchor_id, route = route_entries[0]
+                crossrefs[path] = {"route": route, "id": anchor_id}
+            else:
+                crossrefs[path] = {"route": plan.route, "id": plan.route.strip("/").replace("/", "-")}
     # Augment with re-export alias paths (agents.Agent, agents.run.RunConfig.field, ...).
     visited = set()
     alias_prefixes = {}
@@ -662,7 +791,7 @@ def main():
             aliases = alias_prefixes.get(prefix)
             if not aliases:
                 continue
-            for ap in aliases:
+            for ap in sorted(aliases):
                 if ap == prefix:
                     continue
                 new_key = ap + ("." + ".".join(parts[i:]) if i < len(parts) else "")
@@ -676,38 +805,79 @@ def main():
     rendered = 0
     skipped = 0
     warnings_all = {}
-    for plan in plans:
+
+    def needs(plan):
         prev = pages_state.get(plan.rel, {})
         body_path = PAGES / (plan.route_name + ".json")
-        need = (
-            args.force
-            or old_crossrefs_hash != crossrefs_hash
-            or not body_path.exists()
-            or prev.get("ref_hash") != plan.ref_hash
-            or prev.get("dep_hash") != plan.dep_hash
-        )
-        if need:
-            data = render_plan(plan, root, crossrefs)
+        if (args.force or code_changed or not body_path.exists()
+                or prev.get("ref_hash") != plan.ref_hash
+                or prev.get("dep_hash") != plan.dep_hash):
+            return True
+        if old_crossrefs_hash != crossrefs_hash:
+            used_prev = prev.get("used_crossrefs") or {}
+            for sym, val in used_prev.items():
+                if crossrefs.get(sym) != val:
+                    return True
+            for sym in prev.get("missing_crossrefs") or []:
+                if sym in crossrefs:
+                    return True
+        return False
+
+    need_indexes = [i for i, plan in enumerate(plans) if needs(plan)]
+    results = {}
+    t_render0 = time.perf_counter()
+    if need_indexes:
+        import mdrender  # preload before fork so workers share the parser module
+    if len(need_indexes) > 4 and hasattr(os, "fork"):
+        global _FORK_PLANS, _FORK_ROOT, _FORK_CROSSREFS
+        _FORK_PLANS = plans
+        _FORK_ROOT = root
+        _FORK_CROSSREFS = crossrefs
+        import multiprocessing as mp
+        ctx = mp.get_context("fork")
+        workers = min(6, os.cpu_count() or 2, len(need_indexes))
+        with ctx.Pool(processes=workers) as pool:
+            for idx, data, used_map in pool.map(_render_fork_worker, need_indexes):
+                results[idx] = (data, used_map)
+    else:
+        for idx in need_indexes:
+            data, used_map = render_plan(plans[idx], root, crossrefs)
+            results[idx] = (data, used_map)
+
+    for idx, plan in enumerate(plans):
+        prev = pages_state.get(plan.rel, {})
+        body_path = PAGES / (plan.route_name + ".json")
+        if idx in results:
+            data, used_map = results[idx]
             body_text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
             write_if_changed(body_path, body_text)
             body_hash = sha256_text(body_text)
             rendered += 1
+            missing_prev = data.get("missing_crossrefs") or []
         else:
             try:
-                body_data = json.loads(body_path.read_text())
-                body_hash = sha256_text(body_path.read_text())
+                body_text = body_path.read_text(encoding="utf-8")
+                json.loads(body_text)
+                body_hash = sha256_text(body_text)
+                used_map = prev.get("used_crossrefs") or {}
+                missing_prev = prev.get("missing_crossrefs") or []
             except Exception:
-                data = render_plan(plan, root, crossrefs)
+                data, used_map = render_plan(plan, root, crossrefs)
                 body_text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
                 write_if_changed(body_path, body_text)
                 body_hash = sha256_text(body_text)
+                missing_prev = data.get("missing_crossrefs") or []
                 rendered += 1
-        pages_state[plan.rel] = {"ref_hash": plan.ref_hash, "dep_hash": plan.dep_hash, "route_name": plan.route_name, "body_hash": body_hash}
+        pages_state[plan.rel] = {
+            "ref_hash": plan.ref_hash, "dep_hash": plan.dep_hash,
+            "route_name": plan.route_name, "body_hash": body_hash,
+            "used_crossrefs": used_map, "missing_crossrefs": missing_prev,
+        }
         if plan.warnings:
             warnings_all[plan.rel] = plan.warnings
         current[plan.rel] = {"rel": plan.rel, "route_name": plan.route_name, "route": plan.route,
                              "hash": body_hash, "title": plan.title}
-        skipped += 0 if need else 1
+        skipped += 1 if idx not in results else 0
     # remove stale pages
     for old_rel in list(pages_state):
         if old_rel not in current:
@@ -716,11 +886,13 @@ def main():
                 try: (PAGES / (rn + ".json")).unlink()
                 except FileNotFoundError: pass
             del pages_state[old_rel]
-    state = {"pages": pages_state, "crossrefs_hash": crossrefs_hash, "warnings": warnings_all}
+    state = {"pages": pages_state, "crossrefs_hash": crossrefs_hash, "code_hash": code_version, "warnings": warnings_all}
     write_if_changed(STATE_PATH, json.dumps(state, ensure_ascii=False, separators=(",", ":")))
     write_if_changed(CURRENT_PATH, json.dumps(current, ensure_ascii=False, separators=(",", ":")))
+    render_seconds = round(time.perf_counter() - t_render0, 3)
     result = {"pages": len(current), "rendered": rendered, "skipped": skipped, "crossrefs": len(crossrefs),
-              "seconds": round(time.perf_counter() - t0, 3), "warnings": len(warnings_all)}
+              "seconds": round(time.perf_counter() - t0, 3), "warnings": len(warnings_all),
+              "timings": {"griffe_load": load_seconds, "plan": plan_seconds, "render": render_seconds}}
     print(json.dumps(result))
 
 

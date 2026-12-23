@@ -1,72 +1,104 @@
 + /usr/local/bin/nift build --all
 Documentation preparation already completed.
 📦 1173 files built successfully
-time taken: 1.349341 seconds
+time taken: 1.445458 seconds
 {
   "pipeline": "agent",
   "project": "openai-agents-python",
-  "nift_bin": "/usr/local/bin/nift",
-  "clean": 0.571,
+  "nift_manifest": "r2",
+  "clean": 0.692,
   "assets": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "copied": 0
   },
-  "api_extract_seconds": 5.792,
-  "prepare_seconds": 6.528,
-  "prepare": {
-    "phase": "content",
-    "content": {
-      "pages": 1173,
-      "rendered": 1172,
+  "api_extract_seconds": 4.089,
+  "api": {
+    "changed": true,
+    "seconds": 4.008,
+    "extract": {
+      "pages": 252,
+      "rendered": 252,
       "skipped": 0,
-      "api_files": 252,
-      "missing_crossrefs": 2,
+      "crossrefs": 33382,
+      "seconds": 3.413,
+      "warnings": 0,
       "timings": {
-        "total": 6.335
+        "griffe_load": 2.009,
+        "plan": 0.326,
+        "render": 0.888
       }
+    },
+    "api_files": 252
+  },
+  "prepare_seconds": 3.076,
+  "prepare": {
+    "pages": 1173,
+    "rendered": 1173,
+    "skipped": 0,
+    "api_files": 252,
+    "route_set_changed": true,
+    "english_changed": true,
+    "manifest_changed": true,
+    "search_locales": [
+      "en",
+      "ja",
+      "ko",
+      "zh"
+    ],
+    "timings": {
+      "nav": 0.2143,
+      "guides": 1.441,
+      "api": 1.313,
+      "search_records": 0.0364,
+      "total": 3.071
     }
   },
-  "nift_build_seconds": 1.356,
   "prune": {
-    "seconds": 0.122,
-    "removed": 0
+    "seconds": 0.0,
+    "removed": 0,
+    "skipped": true
   },
+  "nift_build_seconds": 1.451,
   "search": {
-    "seconds": 0.076,
+    "seconds": 0.058,
     "records": {
       "en": 293,
       "ja": 293,
       "ko": 293,
       "zh": 293
     },
-    "bytes": 2674784
+    "bytes": 2798992,
+    "changed": true,
+    "skipped": false
   },
   "exports": {
-    "seconds": 0.268,
-    "urls": 1172
+    "seconds": 0.035,
+    "urls": 1172,
+    "skipped": false
   },
-  "total_seconds": 14.72,
-  "html_pages": 1173,
-  "output_bytes": 50321398
+  "total_seconds": 9.421,
+  "output_files": 1192,
+  "output_bytes": 61393407,
+  "html_pages": 1173
 }
 	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py --cold"
-	User time (seconds): 19.06
-	System time (seconds): 2.19
-	Percent of CPU this job got: 142%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:14.88
+	User time (seconds): 21.19
+	System time (seconds): 3.23
+	Percent of CPU this job got: 251%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:09.71
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 99220
+	Maximum resident set size (kbytes): 108132
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 81295
-	Voluntary context switches: 406
-	Involuntary context switches: 1786
+	Minor (reclaiming a frame) page faults: 164299
+	Voluntary context switches: 1119
+	Involuntary context switches: 2383
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 203008
+	File system outputs: 243176
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

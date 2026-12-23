@@ -1,0 +1,1030 @@
+{
+  "campaign": "round-two",
+  "date": "2026-12-24",
+  "nift": "v4.20.0",
+  "nift_binary_sha256": "5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31",
+  "upstream": {
+    "first": 257.749,
+    "first_rss": 645.6,
+    "warm": [
+      234.434,
+      239.383
+    ],
+    "warm_med": 236.91,
+    "warm_rss": [
+      626.2,
+      626.2
+    ],
+    "warm_rss_med": 626.2
+  },
+  "nift_repeats": {
+    "openai-agents-python": {
+      "project": "openai-agents-python",
+      "variant": "faithful",
+      "nift": "Nift v4.20.0",
+      "host": "Linux localhost 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "nproc": 6,
+      "cold": 9.77,
+      "cold_rss": 105.58,
+      "cold_tree_rss": 675.96,
+      "cold_cgroup_delta": 224.48,
+      "warm": [
+        1.85,
+        1.86,
+        1.88
+      ],
+      "warm_med": 1.86,
+      "warm_rss": 23.82,
+      "warm_tree_rss": 45.73,
+      "warm_cgroup_delta": 27.75,
+      "noop": [
+        0.26,
+        0.26,
+        0.26
+      ],
+      "noop_med": 0.26,
+      "noop_rss": 23.99,
+      "noop_tree_rss": 25.19,
+      "noop_cgroup_delta": 14.08,
+      "doc": 0.82,
+      "doc_runs": [
+        0.85,
+        0.82,
+        0.82
+      ],
+      "doc_rss": 56.15,
+      "doc_tree_rss": 60.58,
+      "doc_cgroup_delta": 42.3,
+      "trans": 0.8,
+      "trans_runs": [
+        0.84,
+        0.79,
+        0.8
+      ],
+      "trans_rss": 59.77,
+      "template": 1.78,
+      "template_rebuilt": 1173,
+      "template_rss": 23.82,
+      "css": 1.82,
+      "css_rebuilt": 1173,
+      "css_rss": 24.44,
+      "nav": 1.07,
+      "nav_rebuilt": 294,
+      "nav_rss": 41.49,
+      "docstring": 3.86,
+      "docstring_runs": [
+        3.86,
+        3.85,
+        4.05
+      ],
+      "docstring_rebuilt": 16,
+      "docstring_rss": 101.15,
+      "docstring_tree_rss": 523.34,
+      "docstring_cgroup_delta": 123.41,
+      "signature": 3.77,
+      "signature_runs": [
+        4.93,
+        3.69,
+        3.77
+      ],
+      "signature_rebuilt": 16,
+      "signature_rss": 100.97,
+      "add": 3.77,
+      "add_routes": 0,
+      "add_rebuilt": 4,
+      "add_rss": 101.36,
+      "recovery": 0.26,
+      "repair": 1.63,
+      "modes": {
+        "modified": {
+          "doc": 0.74,
+          "trans": 0.75
+        },
+        "hash": {
+          "doc": 0.8,
+          "trans": 0.78
+        },
+        "hybrid": {
+          "doc": 0.82,
+          "trans": 0.75
+        }
+      },
+      "sizes": {
+        "node_modules_bytes": 0,
+        "venv_bytes": 54577997,
+        "generated_bytes": 51441177,
+        "contexts_bytes": 34228010,
+        "api_cache_bytes": 11106323,
+        "bodies_bytes": 0,
+        "typedoc_bytes": 0,
+        "search_bytes": 3182111,
+        "public_bytes": 61804347,
+        "html_pages": 1173,
+        "intermediate_files": 1735,
+        "css_bytes": 17121,
+        "js_bytes": 12235
+      },
+      "uname": "Linux localhost 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "started": "2026-12-23T19:40:22Z",
+      "finished": "2026-12-23T19:42:38Z",
+      "verified": true
+    },
+    "openai-agents-python-agent": {
+      "project": "openai-agents-python",
+      "variant": "agent",
+      "nift": "Nift v4.20.0",
+      "host": "Linux localhost 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "nproc": 6,
+      "cold": 9.71,
+      "cold_rss": 105.6,
+      "cold_tree_rss": 675.22,
+      "cold_cgroup_delta": 227.93,
+      "warm": [
+        1.86,
+        1.83,
+        1.87
+      ],
+      "warm_med": 1.86,
+      "warm_rss": 23.83,
+      "warm_tree_rss": 47.39,
+      "warm_cgroup_delta": 29.65,
+      "noop": [
+        0.26,
+        0.26,
+        0.27
+      ],
+      "noop_med": 0.26,
+      "noop_rss": 24.08,
+      "noop_tree_rss": 25.08,
+      "noop_cgroup_delta": 14.08,
+      "doc": 0.84,
+      "doc_runs": [
+        0.84,
+        0.83,
+        0.87
+      ],
+      "doc_rss": 57.38,
+      "doc_tree_rss": 59.5,
+      "doc_cgroup_delta": 40.57,
+      "trans": 0.83,
+      "trans_runs": [
+        0.81,
+        0.83,
+        0.83
+      ],
+      "trans_rss": 58.29,
+      "template": 1.97,
+      "template_rebuilt": 1173,
+      "template_rss": 23.83,
+      "css": 2.06,
+      "css_rebuilt": 1173,
+      "css_rss": 24.45,
+      "nav": 1.08,
+      "nav_rebuilt": 294,
+      "nav_rss": 40.34,
+      "docstring": 3.92,
+      "docstring_runs": [
+        4.84,
+        3.91,
+        3.92
+      ],
+      "docstring_rebuilt": 16,
+      "docstring_rss": 101.3,
+      "docstring_tree_rss": 535.88,
+      "docstring_cgroup_delta": 126.14,
+      "signature": 3.9,
+      "signature_runs": [
+        3.9,
+        3.95,
+        3.69
+      ],
+      "signature_rebuilt": 16,
+      "signature_rss": 101.35,
+      "add": 3.87,
+      "add_routes": 0,
+      "add_rebuilt": 4,
+      "add_rss": 101.83,
+      "recovery": 0.27,
+      "repair": 1.57,
+      "modes": {
+        "modified": {
+          "doc": 0.77,
+          "trans": 0.73
+        },
+        "hash": {
+          "doc": 0.94,
+          "trans": 0.85
+        },
+        "hybrid": {
+          "doc": 0.86,
+          "trans": 0.81
+        }
+      },
+      "sizes": {
+        "node_modules_bytes": 0,
+        "venv_bytes": 54584051,
+        "generated_bytes": 51011088,
+        "contexts_bytes": 34162296,
+        "api_cache_bytes": 11106323,
+        "bodies_bytes": 0,
+        "typedoc_bytes": 0,
+        "search_bytes": 2798992,
+        "public_bytes": 61393407,
+        "html_pages": 1173,
+        "intermediate_files": 1735,
+        "css_bytes": 13428,
+        "js_bytes": 9718
+      },
+      "uname": "Linux localhost 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "started": "2026-12-23T19:42:38Z",
+      "finished": "2026-12-23T19:44:55Z",
+      "verified": true
+    }
+  },
+  "dev_hmr": [
+    {
+      "id": "nift-ts-faithful",
+      "label": "Nift v4.20 dev.py (TS faithful)",
+      "expected_classification": "full-page live reload (SSE)",
+      "source": "/root/campaign/repos/openai-agents-js/upstream/docs/src/content/docs/guides/agents.mdx",
+      "log": "/root/campaign/evidence/r2/dev-logs/nift-ts-faithful.log",
+      "ready_url": "http://127.0.0.1:8090/openai-agents-js/guides/agents/",
+      "startup_wall_seconds": 0.798,
+      "startup_http_seconds": 0.793,
+      "dev_ready_startup_seconds": 0.689,
+      "initial_page_load_seconds": 0.137,
+      "edits": [
+        {
+          "latency_seconds": 1.946,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.655,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.844,
+          "full_page_reload": true,
+          "navigation_events": 1
+        }
+      ],
+      "edit_latency_median_seconds": 1.844,
+      "observed_full_page_reload": 3,
+      "observed_no_reload_updates": 0,
+      "final_title": "Agents \u00b7 OpenAI Agents SDK",
+      "peak_tree_rss_mib": 98.3,
+      "peak_cgroup_delta_mib": 96.1,
+      "memory_samples": 154
+    },
+    {
+      "id": "nift-ts-agent",
+      "label": "Nift v4.20 dev.py (TS agent)",
+      "expected_classification": "full-page live reload (SSE)",
+      "source": "/root/campaign/repos/openai-agents-js-agent/upstream/docs/src/content/docs/guides/agents.mdx",
+      "log": "/root/campaign/evidence/r2/dev-logs/nift-ts-agent.log",
+      "ready_url": "http://127.0.0.1:8091/openai-agents-js/guides/agents/",
+      "startup_wall_seconds": 1.073,
+      "startup_http_seconds": 1.071,
+      "dev_ready_startup_seconds": 0.875,
+      "initial_page_load_seconds": 0.116,
+      "edits": [
+        {
+          "latency_seconds": 2.099,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 2.076,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 2.065,
+          "full_page_reload": true,
+          "navigation_events": 1
+        }
+      ],
+      "edit_latency_median_seconds": 2.076,
+      "observed_full_page_reload": 3,
+      "observed_no_reload_updates": 0,
+      "final_title": "Agents \u00b7 OpenAI Agents SDK",
+      "peak_tree_rss_mib": 96.4,
+      "peak_cgroup_delta_mib": 80.1,
+      "memory_samples": 169
+    },
+    {
+      "id": "nift-py-faithful",
+      "label": "Nift v4.20 dev.py (Python faithful)",
+      "expected_classification": "full-page live reload (SSE)",
+      "source": "/root/campaign/repos/openai-agents-python/upstream/docs/agents.md",
+      "log": "/root/campaign/evidence/r2/dev-logs/nift-py-faithful.log",
+      "ready_url": "http://127.0.0.1:8092/openai-agents-python/agents/",
+      "startup_wall_seconds": 0.924,
+      "startup_http_seconds": 0.919,
+      "dev_ready_startup_seconds": 0.759,
+      "initial_page_load_seconds": 0.138,
+      "edits": [
+        {
+          "latency_seconds": 1.13,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.182,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.101,
+          "full_page_reload": true,
+          "navigation_events": 1
+        }
+      ],
+      "edit_latency_median_seconds": 1.13,
+      "observed_full_page_reload": 3,
+      "observed_no_reload_updates": 0,
+      "final_title": "Agents \u00b7 OpenAI Agents SDK",
+      "peak_tree_rss_mib": 83.8,
+      "peak_cgroup_delta_mib": 67.3,
+      "memory_samples": 117
+    },
+    {
+      "id": "nift-py-agent",
+      "label": "Nift v4.20 dev.py (Python agent)",
+      "expected_classification": "full-page live reload (SSE)",
+      "source": "/root/campaign/repos/openai-agents-python-agent/upstream/docs/agents.md",
+      "log": "/root/campaign/evidence/r2/dev-logs/nift-py-agent.log",
+      "ready_url": "http://127.0.0.1:8093/openai-agents-python/agents/",
+      "startup_wall_seconds": 0.773,
+      "startup_http_seconds": 0.768,
+      "dev_ready_startup_seconds": 0.687,
+      "initial_page_load_seconds": 0.117,
+      "edits": [
+        {
+          "latency_seconds": 1.104,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.11,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.235,
+          "full_page_reload": true,
+          "navigation_events": 1
+        }
+      ],
+      "edit_latency_median_seconds": 1.11,
+      "observed_full_page_reload": 3,
+      "observed_no_reload_updates": 0,
+      "final_title": "Agents \u00b7 OpenAI Agents SDK",
+      "peak_tree_rss_mib": 82.1,
+      "peak_cgroup_delta_mib": 61.5,
+      "memory_samples": 115
+    },
+    {
+      "id": "astro-ts-faithful",
+      "label": "Astro docs:dev / Vite (TS upstream)",
+      "expected_classification": "Astro/Vite dev update (classify observed)",
+      "source": "/root/campaign/upstream-js/docs/src/content/docs/guides/agents.mdx",
+      "log": "/root/campaign/evidence/r2/dev-logs/astro-ts-faithful.log",
+      "ready_url": "http://127.0.0.1:4321/openai-agents-js/guides/agents/",
+      "startup_wall_seconds": 55.429,
+      "startup_http_seconds": 55.423,
+      "initial_page_load_seconds": 0.677,
+      "edits": [
+        {
+          "latency_seconds": 5.912,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 10.289,
+          "full_page_reload": true,
+          "navigation_events": 1
+        },
+        {
+          "latency_seconds": 1.669,
+          "full_page_reload": true,
+          "navigation_events": 1
+        }
+      ],
+      "edit_latency_median_seconds": 5.912,
+      "observed_full_page_reload": 3,
+      "observed_no_reload_updates": 0,
+      "final_title": "Loading http://127.0.0.1:4321/openai-agents-js/guides/agents/",
+      "peak_tree_rss_mib": 4251.7,
+      "peak_cgroup_delta_mib": 4464.1,
+      "memory_samples": 957
+    },
+    {
+      "id": "mkdocs-py-faithful",
+      "label": "MkDocs Material serve (Python upstream)",
+      "expected_classification": "MkDocs livereload update (classify observed)",
+      "source": "/root/campaign/upstream-python/docs/agents.md",
+      "log": "/root/campaign/evidence/r2/dev-logs/mkdocs-py-faithful.log",
+      "ready_url": "http://127.0.0.1:8001/agents/",
+      "startup_wall_seconds": 242.518,
+      "startup_http_seconds": 242.51,
+      "initial_page_load_seconds": 0.79,
+      "edits": [
+        {
+          "error": "TimeoutError: page.waitForFunction: Timeout 45000ms exceeded.",
+          "elapsed_seconds": 45.007
+        },
+        {
+          "error": "TimeoutError: page.waitForFunction: Timeout 45000ms exceeded.",
+          "elapsed_seconds": 45.007
+        },
+        {
+          "error": "TimeoutError: page.waitForFunction: Timeout 45000ms exceeded.",
+          "elapsed_seconds": 45.003
+        }
+      ],
+      "edit_latency_median_seconds": null,
+      "observed_full_page_reload": 0,
+      "observed_no_reload_updates": 0,
+      "final_title": "Agents - OpenAI Agents SDK",
+      "peak_tree_rss_mib": 930.5,
+      "peak_cgroup_delta_mib": 0,
+      "memory_samples": 4027
+    }
+  ],
+  "serving": {
+    "py-upstream": {
+      "label": "Python upstream MkDocs Material",
+      "base": "http://127.0.0.1:8084/openai-agents-python",
+      "urls": {
+        "home": "http://127.0.0.1:8084/openai-agents-python/",
+        "guide": "http://127.0.0.1:8084/openai-agents-python/agents/",
+        "api": "http://127.0.0.1:8084/openai-agents-python/ref/agent/"
+      },
+      "wrk": {
+        "home": {
+          "runs": [
+            {
+              "requests_per_sec": 31877.8,
+              "transfer_per_sec": [
+                2.38,
+                "GB"
+              ],
+              "latency_ms": 4.92,
+              "p99_ms": 39.49,
+              "raw_tail": "Transfer/sec:      2.38GB"
+            },
+            {
+              "requests_per_sec": 31880.91,
+              "transfer_per_sec": [
+                2.38,
+                "GB"
+              ],
+              "latency_ms": 4.93,
+              "p99_ms": 39.48,
+              "raw_tail": "Transfer/sec:      2.38GB"
+            }
+          ],
+          "median_rps": 31879.4,
+          "median_latency_ms": 4.925
+        },
+        "guide": {
+          "runs": [
+            {
+              "requests_per_sec": 19212.79,
+              "transfer_per_sec": [
+                2.53,
+                "GB"
+              ],
+              "latency_ms": 0.5402100000000001,
+              "p99_ms": 1.17,
+              "raw_tail": "Transfer/sec:      2.53GB"
+            },
+            {
+              "requests_per_sec": 20800.09,
+              "transfer_per_sec": [
+                2.74,
+                "GB"
+              ],
+              "latency_ms": 0.50533,
+              "p99_ms": 1.11,
+              "raw_tail": "Transfer/sec:      2.74GB"
+            }
+          ],
+          "median_rps": 20006.4,
+          "median_latency_ms": 0.523
+        },
+        "api": {
+          "runs": [
+            {
+              "requests_per_sec": 6101.14,
+              "transfer_per_sec": [
+                4.22,
+                "GB"
+              ],
+              "latency_ms": 1.64,
+              "p99_ms": 2.88,
+              "raw_tail": "Transfer/sec:      4.22GB"
+            },
+            {
+              "requests_per_sec": 5763.4,
+              "transfer_per_sec": [
+                3.99,
+                "GB"
+              ],
+              "latency_ms": 1.74,
+              "p99_ms": 3.34,
+              "raw_tail": "Transfer/sec:      3.99GB"
+            }
+          ],
+          "median_rps": 5932.3,
+          "median_latency_ms": 1.69
+        }
+      },
+      "lighthouse": {
+        "home": {
+          "scores": {
+            "performance": 85.0,
+            "accessibility": 90.0,
+            "best-practices": 96.0,
+            "seo": 82.0
+          },
+          "fcp_ms": 1951.5580999999997,
+          "lcp_ms": 1951.5580999999997,
+          "tbt_ms": 140,
+          "cls": 0.221850513089235,
+          "speed_index_ms": 1951.5580999999997,
+          "transfer_bytes": 15031365,
+          "lighthouse_version": "13.9.1"
+        },
+        "guide": {
+          "scores": {
+            "performance": 92.0,
+            "accessibility": 90.0,
+            "best-practices": 96.0,
+            "seo": 82.0
+          },
+          "fcp_ms": 2252.2210999999998,
+          "lcp_ms": 2252.2210999999998,
+          "tbt_ms": 243,
+          "cls": 0,
+          "speed_index_ms": 2252.2210999999998,
+          "transfer_bytes": 14399209,
+          "lighthouse_version": "13.9.1"
+        }
+      },
+      "status": {
+        "home": "200",
+        "guide": "200",
+        "api": "200"
+      }
+    },
+    "py-faithful": {
+      "label": "Python Nift faithful",
+      "base": "http://127.0.0.1:8085/openai-agents-python",
+      "urls": {
+        "home": "http://127.0.0.1:8085/openai-agents-python/",
+        "guide": "http://127.0.0.1:8085/openai-agents-python/agents/",
+        "api": "http://127.0.0.1:8085/openai-agents-python/ref/agent/"
+      },
+      "wrk": {
+        "home": {
+          "runs": [
+            {
+              "requests_per_sec": 52799.38,
+              "transfer_per_sec": [
+                1.46,
+                "GB"
+              ],
+              "latency_ms": 0.29534,
+              "p99_ms": 1.02,
+              "raw_tail": "Transfer/sec:      1.46GB"
+            },
+            {
+              "requests_per_sec": 54934.38,
+              "transfer_per_sec": [
+                1.52,
+                "GB"
+              ],
+              "latency_ms": 0.29362,
+              "p99_ms": 1.47,
+              "raw_tail": "Transfer/sec:      1.52GB"
+            }
+          ],
+          "median_rps": 53866.9,
+          "median_latency_ms": 0.294
+        },
+        "guide": {
+          "runs": [
+            {
+              "requests_per_sec": 33358.71,
+              "transfer_per_sec": [
+                2.04,
+                "GB"
+              ],
+              "latency_ms": 0.47644000000000003,
+              "p99_ms": 0.87,
+              "raw_tail": "Transfer/sec:      2.04GB"
+            },
+            {
+              "requests_per_sec": 32874.43,
+              "transfer_per_sec": [
+                2.01,
+                "GB"
+              ],
+              "latency_ms": 0.5134400000000001,
+              "p99_ms": 1.99,
+              "raw_tail": "Transfer/sec:      2.01GB"
+            }
+          ],
+          "median_rps": 33116.6,
+          "median_latency_ms": 0.495
+        },
+        "api": {
+          "runs": [
+            {
+              "requests_per_sec": 35834.67,
+              "transfer_per_sec": [
+                2.29,
+                "GB"
+              ],
+              "latency_ms": 5.33,
+              "p99_ms": 39.56,
+              "raw_tail": "Transfer/sec:      2.29GB"
+            },
+            {
+              "requests_per_sec": 36759.92,
+              "transfer_per_sec": [
+                2.35,
+                "GB"
+              ],
+              "latency_ms": 5.39,
+              "p99_ms": 39.57,
+              "raw_tail": "Transfer/sec:      2.35GB"
+            }
+          ],
+          "median_rps": 36297.3,
+          "median_latency_ms": 5.36
+        }
+      },
+      "lighthouse": {
+        "home": {
+          "scores": {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "fcp_ms": 900.2234000000001,
+          "lcp_ms": 900.2234000000001,
+          "tbt_ms": 41,
+          "cls": 0,
+          "speed_index_ms": 900.2234000000001,
+          "transfer_bytes": 773415,
+          "lighthouse_version": "13.9.1"
+        },
+        "guide": {
+          "scores": {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "fcp_ms": 900.4128000000001,
+          "lcp_ms": 900.4128000000001,
+          "tbt_ms": 44,
+          "cls": 0,
+          "speed_index_ms": 900.4128000000001,
+          "transfer_bytes": 780226,
+          "lighthouse_version": "13.9.1"
+        }
+      },
+      "status": {
+        "home": "200",
+        "guide": "200",
+        "api": "200"
+      }
+    },
+    "py-agent": {
+      "label": "Python Nift agent",
+      "base": "http://127.0.0.1:8086/openai-agents-python",
+      "urls": {
+        "home": "http://127.0.0.1:8086/openai-agents-python/",
+        "guide": "http://127.0.0.1:8086/openai-agents-python/agents/",
+        "api": "http://127.0.0.1:8086/openai-agents-python/ref/agent/"
+      },
+      "wrk": {
+        "home": {
+          "runs": [
+            {
+              "requests_per_sec": 58693.62,
+              "transfer_per_sec": [
+                1.62,
+                "GB"
+              ],
+              "latency_ms": 0.26127999999999996,
+              "p99_ms": 1.11,
+              "raw_tail": "Transfer/sec:      1.62GB"
+            },
+            {
+              "requests_per_sec": 54619.4,
+              "transfer_per_sec": [
+                1.51,
+                "GB"
+              ],
+              "latency_ms": 0.27626,
+              "p99_ms": 1.25,
+              "raw_tail": "Transfer/sec:      1.51GB"
+            }
+          ],
+          "median_rps": 56656.5,
+          "median_latency_ms": 0.269
+        },
+        "guide": {
+          "runs": [
+            {
+              "requests_per_sec": 45187.31,
+              "transfer_per_sec": [
+                2.75,
+                "GB"
+              ],
+              "latency_ms": 0.66427,
+              "p99_ms": 18.32,
+              "raw_tail": "Transfer/sec:      2.75GB"
+            },
+            {
+              "requests_per_sec": 44073.99,
+              "transfer_per_sec": [
+                2.68,
+                "GB"
+              ],
+              "latency_ms": 0.53274,
+              "p99_ms": 6.57,
+              "raw_tail": "Transfer/sec:      2.68GB"
+            }
+          ],
+          "median_rps": 44630.6,
+          "median_latency_ms": 0.599
+        },
+        "api": {
+          "runs": [
+            {
+              "requests_per_sec": 33508.63,
+              "transfer_per_sec": [
+                2.13,
+                "GB"
+              ],
+              "latency_ms": 5.23,
+              "p99_ms": 39.57,
+              "raw_tail": "Transfer/sec:      2.13GB"
+            },
+            {
+              "requests_per_sec": 33652.75,
+              "transfer_per_sec": [
+                2.14,
+                "GB"
+              ],
+              "latency_ms": 5.04,
+              "p99_ms": 39.54,
+              "raw_tail": "Transfer/sec:      2.14GB"
+            }
+          ],
+          "median_rps": 33580.7,
+          "median_latency_ms": 5.135
+        }
+      },
+      "lighthouse": {
+        "home": {
+          "scores": {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "fcp_ms": 763.7815,
+          "lcp_ms": 763.7815,
+          "tbt_ms": 0,
+          "cls": 0,
+          "speed_index_ms": 763.7815,
+          "transfer_bytes": 680065,
+          "lighthouse_version": "13.9.1"
+        },
+        "guide": {
+          "scores": {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "fcp_ms": 750.7746,
+          "lcp_ms": 750.7746,
+          "tbt_ms": 0,
+          "cls": 0,
+          "speed_index_ms": 750.7746,
+          "transfer_bytes": 686845,
+          "lighthouse_version": "13.9.1"
+        }
+      },
+      "status": {
+        "home": "200",
+        "guide": "200",
+        "api": "200"
+      }
+    }
+  },
+  "browser": {
+    "py-faithful": {
+      "pages_checked": 7,
+      "axe_violations": {
+        "home": 0,
+        "guide": 0,
+        "api": 0
+      },
+      "console_errors": 0,
+      "request_failures": 0,
+      "overflow_viewports": [],
+      "interactions": {
+        "mobileNavOpen": true,
+        "theme": {
+          "beforeTheme": "light",
+          "afterTheme": "dark",
+          "persistedTheme": "dark"
+        },
+        "language": {
+          "link": "http://127.0.0.1:8085/openai-agents-python/ja/agents/",
+          "status": 200
+        },
+        "copy": {
+          "clicked": true,
+          "label": "Copied",
+          "clipboardLength": 345
+        },
+        "search": {
+          "visible": true,
+          "query": "Agent",
+          "results": [
+            {
+              "text": "OpenAI Agents SDK",
+              "href": "/openai-agents-python/"
+            },
+            {
+              "text": "Calling remote agents with A2A",
+              "href": "/openai-agents-python/a2a/client/"
+            },
+            {
+              "text": "Serving agents with A2A",
+              "href": "/openai-agents-python/a2a/executor/"
+            }
+          ]
+        },
+        "mermaid": {
+          "renderedSvg": true
+        },
+        "annotations": {
+          "markers": 5,
+          "items": 5,
+          "describedBy": true
+        }
+      }
+    },
+    "py-agent": {
+      "pages_checked": 7,
+      "axe_violations": {
+        "home": 0,
+        "guide": 0,
+        "api": 0
+      },
+      "console_errors": 0,
+      "request_failures": 0,
+      "overflow_viewports": [],
+      "interactions": {
+        "mobileNavOpen": true,
+        "theme": {
+          "beforeTheme": "light",
+          "afterTheme": "dark",
+          "persistedTheme": "dark"
+        },
+        "language": {
+          "link": "http://127.0.0.1:8086/openai-agents-python/ja/agents/",
+          "status": 200
+        },
+        "copy": {
+          "clicked": true,
+          "label": "Copied",
+          "clipboardLength": 345
+        },
+        "search": {
+          "visible": true,
+          "query": "Agent",
+          "results": [
+            {
+              "text": "OpenAI Agents SDK",
+              "href": "/openai-agents-python/"
+            },
+            {
+              "text": "Calling remote agents with A2A",
+              "href": "/openai-agents-python/a2a/client/"
+            },
+            {
+              "text": "Serving agents with A2A",
+              "href": "/openai-agents-python/a2a/executor/"
+            }
+          ]
+        },
+        "mermaid": {
+          "renderedSvg": true
+        },
+        "annotations": {
+          "markers": 5,
+          "items": 5,
+          "describedBy": true
+        }
+      }
+    }
+  },
+  "portability": {
+    "openai-agents-python": {
+      "root": "/root/ported/repos/openai-agents-python",
+      "noop": {
+        "label": "noop",
+        "exit": 0,
+        "wall_seconds": 0.62,
+        "peak_rss_mib": 34.0,
+        "log": "/root/portability-logs/openai-agents-python-noop.log",
+        "diff": {
+          "changed": 0,
+          "added": 0,
+          "removed": 0,
+          "sample": []
+        }
+      },
+      "doc_edit": {
+        "label": "doc-edit",
+        "exit": 0,
+        "wall_seconds": 0.77,
+        "peak_rss_mib": 56.0,
+        "log": "/root/portability-logs/openai-agents-python-doc-edit.log",
+        "diff": {
+          "changed": 1,
+          "added": 0,
+          "removed": 0,
+          "sample": [
+            "agents/index.html"
+          ]
+        },
+        "verified": true
+      },
+      "restore": {
+        "label": "restore",
+        "exit": 0,
+        "wall_seconds": 0.81,
+        "peak_rss_mib": 56.0,
+        "log": "/root/portability-logs/openai-agents-python-restore.log",
+        "verified_marker_removed": true
+      }
+    },
+    "openai-agents-python-agent": {
+      "root": "/root/ported/repos/openai-agents-python-agent",
+      "noop": {
+        "label": "noop",
+        "exit": 0,
+        "wall_seconds": 0.62,
+        "peak_rss_mib": 34.0,
+        "log": "/root/portability-logs/openai-agents-python-agent-noop.log",
+        "diff": {
+          "changed": 0,
+          "added": 0,
+          "removed": 0,
+          "sample": []
+        }
+      },
+      "doc_edit": {
+        "label": "doc-edit",
+        "exit": 0,
+        "wall_seconds": 0.84,
+        "peak_rss_mib": 57.5,
+        "log": "/root/portability-logs/openai-agents-python-agent-doc-edit.log",
+        "diff": {
+          "changed": 1,
+          "added": 0,
+          "removed": 0,
+          "sample": [
+            "agents/index.html"
+          ]
+        },
+        "verified": true
+      },
+      "restore": {
+        "label": "restore",
+        "exit": 0,
+        "wall_seconds": 1.53,
+        "peak_rss_mib": 57.2,
+        "log": "/root/portability-logs/openai-agents-python-agent-restore.log",
+        "verified_marker_removed": true
+      }
+    }
+  },
+  "memory_methodology": "per-scenario GNU time -v max RSS (single-process, comparable to upstream) plus 50ms process-tree RSS and cgroup memory.current sampling; warm/no-op/edit repeats 3 runs; dev measured with Playwright; serving with wrk and Lighthouse; portability on isolated second Linode at a different root path"
+}

@@ -40,7 +40,7 @@
         "passed": 4,
         "total": 4
       },
-      "thin_pages": 48
+      "thin_pages": 40
     },
     "search": {
       "counts": {
@@ -52,7 +52,7 @@
       "queries": {
         "en": {
           "query": "Runner",
-          "hits": 49
+          "hits": 48
         },
         "ja": {
           "query": "エージェント",
@@ -70,25 +70,31 @@
     },
     "exports": {
       "sitemap.xml": 125671,
-      "llms.txt": 29628,
-      "llms-full.txt": 1817359,
+      "llms.txt": 29632,
+      "llms-full.txt": 1853004,
       "sitemap_urls": 1172
     },
     "links": {
       "pages_checked": 1173,
-      "links_checked": 178511,
+      "links_checked": 175023,
       "missing_targets": 0,
       "missing_anchors": 0,
       "missing_target_sample": [],
       "missing_anchor_sample": []
+    },
+    "functional_parity": {
+      "mermaid_runtime_present": true,
+      "mermaid_runtime_scoped": true,
+      "code_annotations_source_present": true,
+      "api_source_links_present": true
     }
   },
   "html_pages": 1173,
   "issues": [],
   "warnings": [
     "canonical heading id mismatches in 3 translated pages",
-    "48 API pages have short text; first: ['/ja/ref/decorators/', '/ja/ref/extensions/experimental/codex/payloads/', '/ja/ref/run_internal/model_provider_lifecycle/', '/ja/ref/run_internal/resume_progress/', '/ja/ref/run_internal/run_cancellation/']"
+    "40 API pages have short text; first: ['/ja/ref/decorators/', '/ja/ref/extensions/experimental/codex/payloads/', '/ja/ref/run_internal/model_provider_lifecycle/', '/ja/ref/run_internal/resume_progress/', '/ja/ref/run_internal/run_cancellation/']"
   ],
-  "seconds": 7.282,
+  "seconds": 7.826,
   "passed": true
 }

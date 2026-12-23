@@ -1,24 +1,24 @@
 Documentation preparation already completed.
 📦 1173 files built successfully
-time taken: 1.488078 seconds
+time taken: 1.571252 seconds
 	Command being timed: "/usr/local/bin/nift build --repair"
-	User time (seconds): 6.97
-	System time (seconds): 0.83
-	Percent of CPU this job got: 523%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.49
+	User time (seconds): 7.32
+	System time (seconds): 0.92
+	Percent of CPU this job got: 522%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.57
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 19428
+	Maximum resident set size (kbytes): 24416
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 5395
-	Voluntary context switches: 297
-	Involuntary context switches: 2651
+	Minor (reclaiming a frame) page faults: 6573
+	Voluntary context switches: 384
+	Involuntary context switches: 2634
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 101400
+	File system outputs: 117528
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

@@ -3,71 +3,84 @@ Documentation preparation already completed.
 built agents/index
     ↳ dependency changed: generated/data/routes/agents/index.json
 📦 1 file rebuilt successfully
-time taken: 0.080522 seconds
+time taken: 0.086057 seconds
 {
   "pipeline": "agent",
   "project": "openai-agents-python",
-  "nift_bin": "/usr/local/bin/nift",
+  "nift_manifest": "r2",
   "assets": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "copied": 0
   },
-  "api_extract_seconds": 0.259,
-  "prepare_seconds": 0.641,
+  "api_extract_seconds": 0.079,
+  "api": {
+    "changed": false,
+    "seconds": 0.0,
+    "api_files": 252
+  },
+  "prepare_seconds": 0.45,
   "prepare": {
-    "phase": "content",
-    "content": {
-      "pages": 1173,
-      "rendered": 1,
-      "skipped": 1171,
-      "api_files": 252,
-      "missing_crossrefs": 0,
-      "timings": {
-        "total": 0.456
-      }
+    "pages": 1173,
+    "rendered": 1,
+    "skipped": 1172,
+    "api_files": 252,
+    "route_set_changed": false,
+    "english_changed": true,
+    "manifest_changed": true,
+    "search_locales": [
+      "en"
+    ],
+    "timings": {
+      "nav": 0.2217,
+      "guides": 0.14,
+      "api": 0.018,
+      "search_records": 0.014,
+      "total": 0.4456
     }
   },
-  "nift_build_seconds": 0.084,
   "prune": {
-    "seconds": 0.112,
-    "removed": 0
+    "seconds": 0.0,
+    "removed": 0,
+    "skipped": true
   },
+  "nift_build_seconds": 0.09,
   "search": {
-    "seconds": 0.078,
+    "seconds": 0.014,
     "records": {
       "en": 293,
-      "ja": 293,
-      "ko": 293,
-      "zh": 293
+      "ja": null,
+      "ko": null,
+      "zh": null
     },
-    "bytes": 2674784
+    "bytes": 2798992,
+    "changed": false,
+    "skipped": false
   },
   "exports": {
-    "seconds": 0.265,
-    "urls": 1172
+    "seconds": 0.036,
+    "urls": 1172,
+    "skipped": false
   },
-  "total_seconds": 1.443,
-  "html_pages": 1173,
-  "output_bytes": 50321459
+  "total_seconds": 0.691
 }
 	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py"
-	User time (seconds): 1.26
-	System time (seconds): 0.38
-	Percent of CPU this job got: 102%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.60
+	User time (seconds): 0.58
+	System time (seconds): 0.24
+	Percent of CPU this job got: 107%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.77
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 64132
+	Maximum resident set size (kbytes): 58900
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 44668
-	Voluntary context switches: 1168
-	Involuntary context switches: 9
+	Minor (reclaiming a frame) page faults: 19752
+	Voluntary context switches: 1192
+	Involuntary context switches: 7
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 5312
+	File system outputs: 5232
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

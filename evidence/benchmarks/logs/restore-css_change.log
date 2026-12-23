@@ -4,71 +4,75 @@ rebuild causes:
   ↳ dependency changed: generated/site/assets.json → 1173 files
 affected files: 404, a2a/client/index, a2a/executor/index, a2a/index, agents/index  +1168 more
 📦 1173 files rebuilt successfully
-time taken: 1.456666 seconds
+time taken: 1.778234 seconds
 {
   "pipeline": "agent",
   "project": "openai-agents-python",
-  "nift_bin": "/usr/local/bin/nift",
+  "nift_manifest": "r2",
   "assets": {
     "seconds": 0.003,
     "copied": 0
   },
-  "api_extract_seconds": 0.243,
-  "prepare_seconds": 0.557,
+  "api_extract_seconds": 0.074,
+  "api": {
+    "changed": false,
+    "seconds": 0.0,
+    "api_files": 252
+  },
+  "prepare_seconds": 0.101,
   "prepare": {
-    "phase": "content",
-    "content": {
-      "pages": 1173,
-      "rendered": 0,
-      "skipped": 1172,
-      "api_files": 252,
-      "missing_crossrefs": 0,
-      "timings": {
-        "total": 0.371
-      }
+    "pages": 1173,
+    "rendered": 0,
+    "skipped": 1173,
+    "api_files": 252,
+    "route_set_changed": false,
+    "english_changed": false,
+    "manifest_changed": true,
+    "search_locales": [],
+    "timings": {
+      "nav": 0.0329,
+      "guides": 0.011,
+      "api": 0.018,
+      "search_records": 0.0,
+      "total": 0.1009
     }
   },
-  "nift_build_seconds": 1.462,
   "prune": {
-    "seconds": 0.113,
-    "removed": 0
+    "seconds": 0.0,
+    "removed": 0,
+    "skipped": true
   },
+  "nift_build_seconds": 1.784,
   "search": {
-    "seconds": 0.075,
-    "records": {
-      "en": 293,
-      "ja": 293,
-      "ko": 293,
-      "zh": 293
-    },
-    "bytes": 2674784
+    "seconds": 0.0001,
+    "skipped": true,
+    "records": {},
+    "bytes": 0
   },
   "exports": {
-    "seconds": 0.275,
-    "urls": 1172
+    "seconds": 0.0001,
+    "skipped": true
   },
-  "total_seconds": 2.729,
-  "html_pages": 1173,
-  "output_bytes": 50321398
+  "total_seconds": 1.982
 }
 	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py"
-	User time (seconds): 8.30
-	System time (seconds): 1.09
-	Percent of CPU this job got: 324%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.89
+	User time (seconds): 8.69
+	System time (seconds): 1.08
+	Percent of CPU this job got: 477%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.04
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 62976
+	Maximum resident set size (kbytes): 25036
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 47031
-	Voluntary context switches: 2262
-	Involuntary context switches: 3678
+	Minor (reclaiming a frame) page faults: 11127
+	Voluntary context switches: 2046
+	Involuntary context switches: 3892
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 114672
+	File system outputs: 126944
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

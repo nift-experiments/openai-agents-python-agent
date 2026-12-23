@@ -44,8 +44,8 @@
 | Upstream generator | MkDocs 1.6.1 + Material 9.7.7 + mkdocstrings 1.0.3 + mkdocstrings-python 2.0.3 + mkdocs-static-i18n 1.3.1 |
 | Pinned commit | `14970b205abd4c1871aa3cee77fc1fe2c87293a9` |
 | Published HTML routes | 1,173 |
-| First documented production build | 237.22 s / 645.6 MiB peak RSS |
-| Warm repeated production build | 236.92 s / 627.5 MiB peak RSS |
+| First documented production build | 257.749 s / 645.6 MiB peak RSS |
+| Warm repeated production build | 236.91 s / 626.2 MiB peak RSS |
 | Published output | 241 MiB |
 
 - Fresh dependency install: `uv sync --all-extras --all-packages --group dev` — **4.08 s** with a clean `UV_CACHE_DIR`, peak RSS **149.9 MiB**, 957M .venv (du).

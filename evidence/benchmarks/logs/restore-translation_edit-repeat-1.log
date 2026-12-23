@@ -1,0 +1,87 @@
++ /usr/local/bin/nift build
+Documentation preparation already completed.
+built zh/agents/index
+    ↳ dependency changed: generated/data/routes/zh/agents/index.json
+📦 1 file rebuilt successfully
+time taken: 0.182731 seconds
+{
+  "pipeline": "agent",
+  "project": "openai-agents-python",
+  "nift_manifest": "r2",
+  "assets": {
+    "seconds": 0.003,
+    "copied": 0
+  },
+  "api_extract_seconds": 0.08,
+  "api": {
+    "changed": false,
+    "seconds": 0.0,
+    "api_files": 252
+  },
+  "prepare_seconds": 0.459,
+  "prepare": {
+    "pages": 1173,
+    "rendered": 1,
+    "skipped": 1172,
+    "api_files": 252,
+    "route_set_changed": false,
+    "english_changed": false,
+    "manifest_changed": true,
+    "search_locales": [
+      "zh"
+    ],
+    "timings": {
+      "nav": 0.2204,
+      "guides": 0.145,
+      "api": 0.018,
+      "search_records": 0.0183,
+      "total": 0.4536
+    }
+  },
+  "prune": {
+    "seconds": 0.0,
+    "removed": 0,
+    "skipped": true
+  },
+  "nift_build_seconds": 0.187,
+  "search": {
+    "seconds": 0.015,
+    "records": {
+      "en": null,
+      "ja": null,
+      "ko": null,
+      "zh": 293
+    },
+    "bytes": 2798992,
+    "changed": false,
+    "skipped": false
+  },
+  "exports": {
+    "seconds": 0.0001,
+    "skipped": true
+  },
+  "total_seconds": 0.769
+}
+	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py"
+	User time (seconds): 0.69
+	System time (seconds): 0.26
+	Percent of CPU this job got: 112%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.85
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 59684
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 17997
+	Voluntary context switches: 1902
+	Involuntary context switches: 2
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1624
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
