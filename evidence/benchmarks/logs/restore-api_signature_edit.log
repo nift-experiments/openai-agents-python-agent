@@ -1,0 +1,131 @@
++ /usr/local/bin/nift build
+Documentation preparation already completed.
+rebuild causes:
+  ↳ dependency changed: generated/data/routes/ja/ref/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/extensions/memory/dapr_session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/mcp/manager/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/realtime/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/realtime/runner/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/realtime/session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/result/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/run/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/sandbox/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/sandbox/sandbox_agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/tracing/processor_interface/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/tracing/spans/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/tracing/traces/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ja/ref/usage/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/extensions/memory/dapr_session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/mcp/manager/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/realtime/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/realtime/runner/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/realtime/session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/result/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/run/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/sandbox/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/sandbox/sandbox_agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/tracing/processor_interface/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/tracing/spans/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/tracing/traces/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ko/ref/usage/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/extensions/memory/dapr_session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/mcp/manager/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/realtime/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/realtime/runner/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/realtime/session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/result/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/run/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/sandbox/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/sandbox/sandbox_agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/tracing/processor_interface/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/tracing/spans/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/tracing/traces/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/ref/usage/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/extensions/memory/dapr_session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/mcp/manager/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/realtime/agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/realtime/runner/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/realtime/session/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/result/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/run/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/sandbox/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/sandbox/sandbox_agent/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/tracing/processor_interface/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/tracing/spans/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/tracing/traces/index.json → 1 file
+  ↳ dependency changed: generated/data/routes/zh/ref/usage/index.json → 1 file
+affected files: ja/ref/agent/index, ja/ref/extensions/memory/dapr_session/index, ja/ref/mcp/manager/index, ja/ref/realtime/agent/index, ja/ref/realtime/runner/index  +51 more
+📦 56 files rebuilt successfully
+time taken: 0.21545 seconds
+{
+  "pipeline": "agent",
+  "project": "openai-agents-python",
+  "nift_bin": "/usr/local/bin/nift",
+  "assets": {
+    "seconds": 0.003,
+    "copied": 0
+  },
+  "api_extract_seconds": 5.474,
+  "prepare_seconds": 0.676,
+  "prepare": {
+    "phase": "content",
+    "content": {
+      "pages": 1173,
+      "rendered": 56,
+      "skipped": 1116,
+      "api_files": 252,
+      "missing_crossrefs": 0,
+      "timings": {
+        "total": 0.485
+      }
+    }
+  },
+  "nift_build_seconds": 0.219,
+  "prune": {
+    "seconds": 0.116,
+    "removed": 0
+  },
+  "search": {
+    "seconds": 0.079,
+    "records": {
+      "en": 293,
+      "ja": 293,
+      "ko": 293,
+      "zh": 293
+    },
+    "bytes": 2674784
+  },
+  "exports": {
+    "seconds": 0.27,
+    "urls": 1172
+  },
+  "total_seconds": 6.838,
+  "html_pages": 1173,
+  "output_bytes": 50321398
+}
+	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py"
+	User time (seconds): 6.62
+	System time (seconds): 0.83
+	Percent of CPU this job got: 106%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 101584
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 89063
+	Voluntary context switches: 2106
+	Involuntary context switches: 160
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 26352
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

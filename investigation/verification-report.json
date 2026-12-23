@@ -1,0 +1,94 @@
+{
+  "project": "openai-agents-python",
+  "variant": "agent",
+  "base": "/openai-agents-python",
+  "checks": {
+    "routes": {
+      "expected": 1173,
+      "actual": 1173,
+      "missing": 0,
+      "extra": 0
+    },
+    "page_structure": {
+      "issues": {},
+      "checked": 1173
+    },
+    "locale_coverage": {
+      "en:api": 252,
+      "en:guide": 40,
+      "en:home": 1,
+      "ja:api": 252,
+      "ja:guide": 41,
+      "ko:api": 252,
+      "ko:guide": 41,
+      "zh:api": 252,
+      "zh:guide": 41
+    },
+    "translations": {
+      "translated_pages_checked": 876,
+      "heading_id_mismatches": 3
+    },
+    "api_reference": {
+      "pages": 1008,
+      "by_locale": {
+        "ja": 252,
+        "ko": 252,
+        "en": 252,
+        "zh": 252
+      },
+      "marker_checks": {
+        "passed": 4,
+        "total": 4
+      },
+      "thin_pages": 48
+    },
+    "search": {
+      "counts": {
+        "en": 293,
+        "ja": 293,
+        "ko": 293,
+        "zh": 293
+      },
+      "queries": {
+        "en": {
+          "query": "Runner",
+          "hits": 49
+        },
+        "ja": {
+          "query": "エージェント",
+          "hits": 34
+        },
+        "ko": {
+          "query": "에이전트",
+          "hits": 34
+        },
+        "zh": {
+          "query": "智能体",
+          "hits": 34
+        }
+      }
+    },
+    "exports": {
+      "sitemap.xml": 125671,
+      "llms.txt": 29628,
+      "llms-full.txt": 1817359,
+      "sitemap_urls": 1172
+    },
+    "links": {
+      "pages_checked": 1173,
+      "links_checked": 178511,
+      "missing_targets": 0,
+      "missing_anchors": 0,
+      "missing_target_sample": [],
+      "missing_anchor_sample": []
+    }
+  },
+  "html_pages": 1173,
+  "issues": [],
+  "warnings": [
+    "canonical heading id mismatches in 3 translated pages",
+    "48 API pages have short text; first: ['/ja/ref/decorators/', '/ja/ref/extensions/experimental/codex/payloads/', '/ja/ref/run_internal/model_provider_lifecycle/', '/ja/ref/run_internal/resume_progress/', '/ja/ref/run_internal/run_cancellation/']"
+  ],
+  "seconds": 7.282,
+  "passed": true
+}

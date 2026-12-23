@@ -1,0 +1,450 @@
+{
+  "project": "openai-agents-python",
+  "variant": "agent",
+  "nift": "Nift v4.20.0",
+  "python": "3.12.3",
+  "node": "v24.24.0",
+  "started": "2026-12-23T16:22:28Z",
+  "uname": "Linux localhost 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "nproc": 6,
+  "scenarios": {
+    "cold_clean": {
+      "label": "cold-clean",
+      "exit": 0,
+      "wall_seconds": 14.88,
+      "wall_measured_seconds": 14.91,
+      "peak_rss_mb": 96.89,
+      "log": "evidence/benchmarks/logs/cold-clean.log"
+    },
+    "warm_full": [
+      {
+        "label": "warm-full-1",
+        "exit": 0,
+        "wall_seconds": 2.86,
+        "wall_measured_seconds": 2.874,
+        "peak_rss_mb": 61.38,
+        "log": "evidence/benchmarks/logs/warm-full-1.log"
+      },
+      {
+        "label": "warm-full-2",
+        "exit": 0,
+        "wall_seconds": 2.85,
+        "wall_measured_seconds": 2.874,
+        "peak_rss_mb": 61.33,
+        "log": "evidence/benchmarks/logs/warm-full-2.log"
+      },
+      {
+        "label": "warm-full-3",
+        "exit": 0,
+        "wall_seconds": 2.83,
+        "wall_measured_seconds": 2.878,
+        "peak_rss_mb": 61.38,
+        "log": "evidence/benchmarks/logs/warm-full-3.log"
+      }
+    ],
+    "no_change": [
+      {
+        "label": "no-change-1",
+        "exit": 0,
+        "wall_seconds": 1.67,
+        "wall_measured_seconds": 1.72,
+        "peak_rss_mb": 61.38,
+        "log": "evidence/benchmarks/logs/no-change-1.log"
+      },
+      {
+        "label": "no-change-2",
+        "exit": 0,
+        "wall_seconds": 1.61,
+        "wall_measured_seconds": 1.669,
+        "peak_rss_mb": 61.38,
+        "log": "evidence/benchmarks/logs/no-change-2.log"
+      },
+      {
+        "label": "no-change-3",
+        "exit": 0,
+        "wall_seconds": 1.54,
+        "wall_measured_seconds": 1.568,
+        "peak_rss_mb": 61.38,
+        "log": "evidence/benchmarks/logs/no-change-3.log"
+      }
+    ],
+    "doc_edit": {
+      "label": "doc_edit",
+      "exit": 0,
+      "wall_seconds": 1.71,
+      "wall_measured_seconds": 1.769,
+      "peak_rss_mb": 62.62,
+      "log": "evidence/benchmarks/logs/doc_edit.log",
+      "rebuilt": {
+        "changed": 1,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "agents/index.html"
+        ]
+      },
+      "verified": true
+    },
+    "translation_edit": {
+      "label": "translation_edit",
+      "exit": 0,
+      "wall_seconds": 1.67,
+      "wall_measured_seconds": 1.719,
+      "peak_rss_mb": 62.5,
+      "log": "evidence/benchmarks/logs/translation_edit.log",
+      "rebuilt": {
+        "changed": 1,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "zh/agents/index.html"
+        ]
+      },
+      "verified": true
+    },
+    "template_change": {
+      "label": "template_change",
+      "exit": 0,
+      "wall_seconds": 2.77,
+      "wall_measured_seconds": 2.822,
+      "peak_rss_mb": 61.38,
+      "log": "evidence/benchmarks/logs/template_change.log",
+      "rebuilt": {
+        "changed": 1173,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "404.html",
+          "a2a/client/index.html",
+          "a2a/executor/index.html",
+          "a2a/index.html",
+          "agents/index.html",
+          "config/index.html",
+          "context/index.html",
+          "examples/index.html",
+          "guardrails/index.html",
+          "handoffs/index.html",
+          "human_in_the_loop/index.html",
+          "index.html"
+        ]
+      },
+      "verified": true
+    },
+    "css_change": {
+      "label": "css_change",
+      "exit": 0,
+      "wall_seconds": 2.94,
+      "wall_measured_seconds": 2.976,
+      "peak_rss_mb": 61.38,
+      "log": "evidence/benchmarks/logs/css_change.log",
+      "rebuilt": {
+        "changed": 1173,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "404.html",
+          "a2a/client/index.html",
+          "a2a/executor/index.html",
+          "a2a/index.html",
+          "agents/index.html",
+          "config/index.html",
+          "context/index.html",
+          "examples/index.html",
+          "guardrails/index.html",
+          "handoffs/index.html",
+          "human_in_the_loop/index.html",
+          "index.html"
+        ]
+      },
+      "verified": true
+    },
+    "navigation_change": {
+      "label": "navigation_change",
+      "exit": 0,
+      "wall_seconds": 1.98,
+      "wall_measured_seconds": 2.02,
+      "peak_rss_mb": 62.04,
+      "log": "evidence/benchmarks/logs/navigation_change.log",
+      "rebuilt": {
+        "changed": 294,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "404.html",
+          "a2a/client/index.html",
+          "a2a/executor/index.html",
+          "a2a/index.html",
+          "agents/index.html",
+          "config/index.html",
+          "context/index.html",
+          "examples/index.html",
+          "guardrails/index.html",
+          "handoffs/index.html",
+          "human_in_the_loop/index.html",
+          "index.html"
+        ]
+      },
+      "verified": true
+    },
+    "api_docstring_edit": {
+      "label": "api_docstring_edit",
+      "exit": 0,
+      "wall_seconds": 7.27,
+      "wall_measured_seconds": 7.287,
+      "peak_rss_mb": 99.8,
+      "log": "evidence/benchmarks/logs/api_docstring_edit.log",
+      "rebuilt": {
+        "changed": 56,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "ja/ref/agent/index.html",
+          "ja/ref/extensions/memory/dapr_session/index.html",
+          "ja/ref/mcp/manager/index.html",
+          "ja/ref/realtime/agent/index.html",
+          "ja/ref/realtime/runner/index.html",
+          "ja/ref/realtime/session/index.html",
+          "ja/ref/result/index.html",
+          "ja/ref/run/index.html",
+          "ja/ref/sandbox/index.html",
+          "ja/ref/sandbox/sandbox_agent/index.html",
+          "ja/ref/tracing/processor_interface/index.html",
+          "ja/ref/tracing/spans/index.html"
+        ]
+      },
+      "verified": true,
+      "restore": {
+        "label": "restore-api_docstring_edit",
+        "exit": 0,
+        "wall_seconds": 7.18,
+        "wall_measured_seconds": 7.236,
+        "peak_rss_mb": 99.18,
+        "log": "evidence/benchmarks/logs/restore-api_docstring_edit.log"
+      }
+    },
+    "api_signature_edit": {
+      "label": "api_signature_edit",
+      "exit": 0,
+      "wall_seconds": 7.21,
+      "wall_measured_seconds": 7.237,
+      "peak_rss_mb": 99.25,
+      "log": "evidence/benchmarks/logs/api_signature_edit.log",
+      "rebuilt": {
+        "changed": 56,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "ja/ref/agent/index.html",
+          "ja/ref/extensions/memory/dapr_session/index.html",
+          "ja/ref/mcp/manager/index.html",
+          "ja/ref/realtime/agent/index.html",
+          "ja/ref/realtime/runner/index.html",
+          "ja/ref/realtime/session/index.html",
+          "ja/ref/result/index.html",
+          "ja/ref/run/index.html",
+          "ja/ref/sandbox/index.html",
+          "ja/ref/sandbox/sandbox_agent/index.html",
+          "ja/ref/tracing/processor_interface/index.html",
+          "ja/ref/tracing/spans/index.html"
+        ]
+      },
+      "verified": true,
+      "restore": {
+        "label": "restore-api_signature_edit",
+        "exit": 0,
+        "wall_seconds": 7.02,
+        "wall_measured_seconds": 7.035,
+        "peak_rss_mb": 99.2,
+        "log": "evidence/benchmarks/logs/restore-api_signature_edit.log"
+      }
+    },
+    "api_add_public": {
+      "label": "api_add_public",
+      "exit": 0,
+      "wall_seconds": 7.16,
+      "wall_measured_seconds": 7.185,
+      "peak_rss_mb": 99.8,
+      "log": "evidence/benchmarks/logs/api_add_public.log",
+      "rebuilt": {
+        "changed": 48,
+        "added": 0,
+        "removed": 0,
+        "sample": [
+          "ja/ref/agent_output/index.html",
+          "ja/ref/extensions/memory/dapr_session/index.html",
+          "ja/ref/mcp/manager/index.html",
+          "ja/ref/realtime/agent/index.html",
+          "ja/ref/realtime/runner/index.html",
+          "ja/ref/realtime/session/index.html",
+          "ja/ref/result/index.html",
+          "ja/ref/run/index.html",
+          "ja/ref/tracing/processor_interface/index.html",
+          "ja/ref/tracing/spans/index.html",
+          "ja/ref/tracing/traces/index.html",
+          "ja/ref/usage/index.html"
+        ]
+      },
+      "verified": true,
+      "routes_increased": 0,
+      "restore": {
+        "label": "restore-api_add_public",
+        "exit": 0,
+        "wall_seconds": 7.58,
+        "wall_measured_seconds": 7.591,
+        "peak_rss_mb": 99.2,
+        "log": "evidence/benchmarks/logs/restore-api_add_public.log"
+      },
+      "routes_after_remove": 1173,
+      "stale_output_removed": false,
+      "restored_output_clean": true
+    },
+    "interrupted_recovery": {
+      "label": "interrupted-recovery",
+      "exit": 0,
+      "wall_seconds": 1.7,
+      "wall_measured_seconds": 1.719,
+      "peak_rss_mb": 61.38,
+      "log": "evidence/benchmarks/logs/interrupted-recovery.log",
+      "repair": {
+        "label": "interrupted-repair",
+        "exit": 0,
+        "wall_seconds": 1.49,
+        "wall_measured_seconds": 1.522,
+        "peak_rss_mb": 18.97,
+        "log": "evidence/benchmarks/logs/interrupted-repair.log"
+      },
+      "verified": true,
+      "restore": {
+        "label": "restore-interrupted-recovery",
+        "exit": 0,
+        "wall_seconds": 1.79,
+        "wall_measured_seconds": 1.819,
+        "peak_rss_mb": 62.63,
+        "log": "evidence/benchmarks/logs/restore-interrupted-recovery.log"
+      }
+    },
+    "incremental_modes": {
+      "modified": {
+        "mode": "modified",
+        "single_doc": {
+          "label": "mode-modified-single_doc",
+          "exit": 0,
+          "wall_seconds": 1.6,
+          "wall_measured_seconds": 1.619,
+          "peak_rss_mb": 62.63,
+          "log": "evidence/benchmarks/logs/mode-modified-single_doc.log",
+          "rebuilt": {
+            "changed": 1,
+            "added": 0,
+            "removed": 0,
+            "sample": [
+              "agents/index.html"
+            ]
+          }
+        },
+        "single_translation": {
+          "label": "mode-modified-single_translation",
+          "exit": 0,
+          "wall_seconds": 2.04,
+          "wall_measured_seconds": 2.072,
+          "peak_rss_mb": 62.5,
+          "log": "evidence/benchmarks/logs/mode-modified-single_translation.log",
+          "rebuilt": {
+            "changed": 1,
+            "added": 0,
+            "removed": 0,
+            "sample": [
+              "zh/agents/index.html"
+            ]
+          }
+        }
+      },
+      "hash": {
+        "mode": "hash",
+        "single_doc": {
+          "label": "mode-hash-single_doc",
+          "exit": 0,
+          "wall_seconds": 1.69,
+          "wall_measured_seconds": 1.72,
+          "peak_rss_mb": 62.63,
+          "log": "evidence/benchmarks/logs/mode-hash-single_doc.log",
+          "rebuilt": {
+            "changed": 1,
+            "added": 0,
+            "removed": 0,
+            "sample": [
+              "agents/index.html"
+            ]
+          }
+        },
+        "single_translation": {
+          "label": "mode-hash-single_translation",
+          "exit": 0,
+          "wall_seconds": 1.77,
+          "wall_measured_seconds": 1.82,
+          "peak_rss_mb": 62.5,
+          "log": "evidence/benchmarks/logs/mode-hash-single_translation.log",
+          "rebuilt": {
+            "changed": 1,
+            "added": 0,
+            "removed": 0,
+            "sample": [
+              "zh/agents/index.html"
+            ]
+          }
+        }
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "single_doc": {
+          "label": "mode-hybrid-single_doc",
+          "exit": 0,
+          "wall_seconds": 1.72,
+          "wall_measured_seconds": 1.769,
+          "peak_rss_mb": 62.63,
+          "log": "evidence/benchmarks/logs/mode-hybrid-single_doc.log",
+          "rebuilt": {
+            "changed": 1,
+            "added": 0,
+            "removed": 0,
+            "sample": [
+              "agents/index.html"
+            ]
+          }
+        },
+        "single_translation": {
+          "label": "mode-hybrid-single_translation",
+          "exit": 0,
+          "wall_seconds": 1.69,
+          "wall_measured_seconds": 1.718,
+          "peak_rss_mb": 62.5,
+          "log": "evidence/benchmarks/logs/mode-hybrid-single_translation.log",
+          "rebuilt": {
+            "changed": 1,
+            "added": 0,
+            "removed": 0,
+            "sample": [
+              "zh/agents/index.html"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sizes": {
+    "node_modules_bytes": 0,
+    "venv_bytes": 54584051,
+    "generated_bytes": 39518326,
+    "contexts_bytes": 26162702,
+    "api_cache_bytes": 9654257,
+    "bodies_bytes": 0,
+    "typedoc_bytes": 0,
+    "search_bytes": 2674784,
+    "public_bytes": 50321398,
+    "html_pages": 1173,
+    "intermediate_files": 1442,
+    "css_bytes": 12004,
+    "js_bytes": 7270
+  },
+  "finished": "2026-12-23T16:24:42Z"
+}

@@ -1,0 +1,76 @@
++ /usr/local/bin/nift build
+Documentation preparation already completed.
+rebuild causes:
+  ↳ dependency changed: generated/site/assets.json → 1173 files
+affected files: 404, a2a/client/index, a2a/executor/index, a2a/index, agents/index  +1168 more
+📦 1173 files rebuilt successfully
+time taken: 1.456666 seconds
+{
+  "pipeline": "agent",
+  "project": "openai-agents-python",
+  "nift_bin": "/usr/local/bin/nift",
+  "assets": {
+    "seconds": 0.003,
+    "copied": 0
+  },
+  "api_extract_seconds": 0.243,
+  "prepare_seconds": 0.557,
+  "prepare": {
+    "phase": "content",
+    "content": {
+      "pages": 1173,
+      "rendered": 0,
+      "skipped": 1172,
+      "api_files": 252,
+      "missing_crossrefs": 0,
+      "timings": {
+        "total": 0.371
+      }
+    }
+  },
+  "nift_build_seconds": 1.462,
+  "prune": {
+    "seconds": 0.113,
+    "removed": 0
+  },
+  "search": {
+    "seconds": 0.075,
+    "records": {
+      "en": 293,
+      "ja": 293,
+      "ko": 293,
+      "zh": 293
+    },
+    "bytes": 2674784
+  },
+  "exports": {
+    "seconds": 0.275,
+    "urls": 1172
+  },
+  "total_seconds": 2.729,
+  "html_pages": 1173,
+  "output_bytes": 50321398
+}
+	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py"
+	User time (seconds): 8.30
+	System time (seconds): 1.09
+	Percent of CPU this job got: 324%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.89
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 62976
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 47031
+	Voluntary context switches: 2262
+	Involuntary context switches: 3678
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 114672
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

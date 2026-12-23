@@ -1,0 +1,73 @@
++ /usr/local/bin/nift build
+Documentation preparation already completed.
+✓ 1173 tracked files are up to date
+time taken: 0.148922 seconds
+{
+  "pipeline": "agent",
+  "project": "openai-agents-python",
+  "nift_bin": "/usr/local/bin/nift",
+  "assets": {
+    "seconds": 0.003,
+    "copied": 0
+  },
+  "api_extract_seconds": 0.253,
+  "prepare_seconds": 0.563,
+  "prepare": {
+    "phase": "content",
+    "content": {
+      "pages": 1173,
+      "rendered": 0,
+      "skipped": 1172,
+      "api_files": 252,
+      "missing_crossrefs": 0,
+      "timings": {
+        "total": 0.36
+      }
+    }
+  },
+  "nift_build_seconds": 0.153,
+  "prune": {
+    "seconds": 0.125,
+    "removed": 0
+  },
+  "search": {
+    "seconds": 0.085,
+    "records": {
+      "en": 293,
+      "ja": 293,
+      "ko": 293,
+      "zh": 293
+    },
+    "bytes": 2674784
+  },
+  "exports": {
+    "seconds": 0.285,
+    "urls": 1172
+  },
+  "total_seconds": 1.469,
+  "html_pages": 1173,
+  "output_bytes": 50321398
+}
+	Command being timed: "/root/campaign/repos/openai-agents-python-agent/.venv/bin/python scripts/build.py"
+	User time (seconds): 1.28
+	System time (seconds): 0.45
+	Percent of CPU this job got: 106%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.64
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 62856
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 44231
+	Voluntary context switches: 2058
+	Involuntary context switches: 4
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 3888
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
