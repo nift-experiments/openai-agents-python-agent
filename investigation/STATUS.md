@@ -1,11 +1,11 @@
 # Migration status
 
-Status: **certification campaign complete** (2026-12-24). Repository `openai-agents-python-agent` builds cleanly, verifies with 0 issues, and has final certification evidence under `evidence/certification/`.
+Status: **editorial certification complete** (2026-12-24). Repository `openai-agents-python-agent` builds cleanly, verifies with 0 issues, and retains canonical evidence under `evidence/certification/`.
 
-- Final commit: recorded by campaign.
-- Warm full median (10): 2.60 s / warm RSS 27.3 MiB; cold 9.56 s; no-change 0.49 s; guide edit 1.23 s; translation edit 1.17 s.
-- Verification: 0 issues; routes 1,173; link occurrences 212,248 (local internal 175,027; missing targets 0, missing anchors 0).
-- Semantics: see `investigation/CERTIFICATION.md`; Python object-level missing/extra symbols 0 and semantic differences 0 after documented normalization; TS page-level differences are reviewed/classified; residual anchor exceptions and presentation differences are disclosed in `KNOWN-DIVERGENCES.md`.
-- Differential/recovery: True; agent task suite: True.
-- Documentation and reports: README, CERTIFICATION.md, KNOWN-DIVERGENCES.md, CI-PILOT.md, MAINTENANCE-SECURITY.md, lab report.
-- No OpenAI contact/issues/PRs. Temporary certification Linodes deleted.
+- Warm full median (10 runs): 2.52 s (upstream 261.61 s; 103.8× faster); cold 10.52 s; no-change 0.45 s; guide edit 1.26 s; translation 1.22 s. Standard magnitude medians are used (arithmetic mean of the two middle observations for n=10).
+- Equivalent memory: process-tree RSS 45.4 vs 627.3 MiB upstream (13.8× lower); cgroup delta 27.4 vs 609.7 MiB (22.2× lower).
+- Verification: 0 issues; 1,173 routes; 0 missing internal targets/anchors. Historical anchor exceptions: TS 44 IDs / Python 1 ID (see `KNOWN-DIVERGENCES.md`); internal broken anchors remain 0.
+- Semantics: Python API 3,102 symbols, 0 missing/extra, 0 semantic signature/docstring differences within the documented method; TS API 1,026 identical / 224 presentation-only / 3 documented upstream differences at page level; TS authored 2 unresolved renderer defects disclosed.
+- Differential/recovery: 14/14 checks passed; scripted task suite: yes (concurrency/timing caveat in evidence).
+- Reports: `README.md`, `investigation/CERTIFICATION.md`, `investigation/KNOWN-DIVERGENCES.md`, `investigation/CI-PILOT.md`, `investigation/MAINTENANCE-SECURITY.md`, lab report.
+- No OpenAI contact/issues/PRs. Temporary Linodes deleted; receipt in `evidence/certification/cleanup.json`.

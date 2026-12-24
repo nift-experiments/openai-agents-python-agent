@@ -1,37 +1,30 @@
 # Certification report — openai-agents-python-agent
 
-Date: 24 December 2026. Independent Nift Labs certification campaign. Not an OpenAI-endorsed deployment.
+Date: 24 December 2026. Independent Nift Labs certification; not an OpenAI-endorsed deployment.
 
-## Pinned baseline
+## Pinned baseline and measurement boundary
 
-- Repository variant: `agent` at commit `0e20cd9f70420f9c5f7dd42b0ac33dbb59e0d378` recorded by the campaign.
-- Nift v4.20.0 binary SHA-256: `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`.
+- Variant: `agent`; repository commit `f4df527673a10858a5e713dafec0f447e30fa07a`; Nift v4.20.0 SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`.
 - Upstream pin: `openai/openai-agents-python@14970b205abd4c1871aa3cee77fc1fe2c87293a9` (MIT).
 - Upstream lockfile hashes: `{"uv.lock": "767a582c86d2fee170c7f0c123f803ec12bf9176679aa390f1ba27aa9a01f221", "pyproject.toml": "eeb09f6e775b23da7344c21483cb10a04e70f612a99357d55113f55c22d42f69"}`.
-- Measurement host: Two Linode g6-standard-6 instances in Sydney (6 shared vCPU AMD EPYC 7713, 16 GiB RAM, 320 GB SSD, Ubuntu 24.04.5 LTS, kernel 6.8.0-155-generic); Node 24.24.0, pnpm 12.29.0, Python 3.12.3, uv 0.14.0, Nift v4.20.0. Dedicated-CPU plan requests (g6-dedicated-8) were denied by account plan entitlement; allowed g6-standard-6 used consistently for all comparative publication measurements.; no competing campaign workloads during sequential measurements.
+- Hosts: two isolated shared-CPU Linode `g6-standard-6` instances in Sydney; dedicated-CPU requests were denied by account entitlement. Publication benchmarks ran sequentially on the primary host with no competing campaign workloads; serving/browser/search/portability ran on the equivalent secondary host. No dedicated-CPU claim is made.
+- Timing boundaries: **cold complete** = no generated state + extraction/preparation/publication/exports; **warm full** = forced complete publication pass in an existing dependency tree; **incremental** = wrapper build/validation after edit; **development server** `scripts/dev.py` = full-page live reload, not HMR, not benchmarked; **complete CI workflow** not timed end-to-end. Dependency installation was not separately re-timed in the final campaign. `verify.py` full-gate time is measured separately (16.35 s for this variant).
 
-## Final measured publication results (10 measured warm repetitions)
+## Headline results (10 observations per configuration)
 
 | Metric | Upstream | Nift faithful | Nift agent |
 |---|---:|---:|---:|
-| Warm full median (range) | 261.61 s (252.77–270.51) | 2.60 s (2.28–3.48) | see agent repo s |
-| Cold complete | 257.75 s | 9.56 s | see agent repo s |
-| No-change (10) | not supported | 0.49 s (0.40–0.55) | see agent repo s |
-| One guide edit (10) | full build | 1.23 s (1.15–1.37) | see agent repo s |
-| Translation edit (10) | full build | 1.17 s (1.11–1.36) | see agent repo s |
-| SDK docstring edit | full rebuild | 4.48 s | see agent repo s |
-| SDK signature edit | full rebuild | 4.36 s | see agent repo s |
-| Shared template / CSS / nav | full rebuild | 2.36 / 2.37 / 1.32 s | see agent repo |
-| Add public API (then restore) | full rebuild | 4.20 s | see agent repo |
+| Warm full publication median (range) | 261.61 s (252.77–270.51) | **2.52 s** (2.31–2.70) | **2.60 s** (2.28–3.48) |
+| Publication speedup vs upstream | — | **103.8×** | **100.6×** |
+| Routes published | 1,173 | 1,173 | 1,173 |
+| Warm full sampled process-tree RSS median | 627.3 MiB | 45.4 MiB (**13.8× lower**) | 45.2 MiB |
+| Warm full sampled cgroup peak delta median | 609.7 MiB | 27.4 MiB (**22.2× lower**) | 27.3 MiB |
+| No-change median (10) | not supported for upstream | 0.45 s | 0.48 s |
+| One-guide edit median (10) | full build | 1.26 s | 1.23 s |
+| One-translation edit median (10) | full build | 1.22 s | 1.17 s |
+| Cold complete measured | not re-timed in final run; round-two wall ref 257.75 s | 10.52 s | 9.56 s |
 
-Individual warm samples (s): `[2.35, 3.48, 2.74, 2.73, 2.28, 2.56, 2.62, 2.6, 2.39, 2.6]`. Warm max RSS median: Nift GNU-time 27.3 MiB vs upstream sampled process-tree 627.2 MiB (distinct metrics; directional only). Sizes: `{"node_modules_bytes": 0, "venv_bytes": 52951521, "generated_bytes": 34126412, "contexts_bytes": 22911840, "api_cache_bytes": 6066877, "bodies_bytes": 0, "typedoc_bytes": 0, "search_bytes": 2234836, "public_bytes": 50843700, "html_pages": 1173, "intermediate_files": 1735, "css_bytes": 13428, "js_bytes": 9718}`.
-
-### Incremental differential and recovery (`evidence/benchmarks/differential.json`)
-
-- Mutations passed: `{"doc_edit": true, "translation_edit": true, "template_change": true, "api_docstring_edit": true, "api_signature_edit": true, "add_public_api": true, "same_mtime_doc_edit": true, "renderer_change": true, "add_then_remove_public_api": true}`
-- Recovery passed: `{"corrupted_output_verify_and_repair": true, "corrupted_output_fast_path": true, "missing_output": true, "partial_cache_and_search": true, "interrupted_build": true}`
-
-Harness compares all published output hashes (HTML, search, sitemap/llms/assets) after identical mutations between a built incremental state and a fresh clean build. It covers same-metadata edits (restored mtime), template/renderer/SDK changes, public API add/remove (stale prune), missing/corrupted outputs, partial preparation cache/search corruption and interrupted Nift builds. The wrapper fast path validates output stat metadata and self-heals mismatches; `--verify-outputs` performs content-hash verification; `--repair-outputs` verifies and repairs.
+Standard median is the arithmetic mean of the two middle observations for n=10, rounded half-up for display; ranges are min–max; no confidence intervals are claimed. The earlier Nift upper-middle convention is corrected. Equivalent memory comparisons use sampled process-tree RSS (primary) and cgroup peak delta (cross-check). GNU-time single-process max RSS was captured for Nift only (cold: faithful 93.5 MiB, agent 93.8 MiB; warm: faithful 27.2 MiB, agent 27.3 MiB) and was not captured for the final upstream warm runs, so it is not used for a ratio. Browser JS heap in search is a client measurement, not build memory.
 
 ## Verification (`investigation/verification-report.json`)
 
@@ -41,62 +34,49 @@ Harness compares all published output hashes (HTML, search, sitemap/llms/assets)
 - Links: 1,173 pages; **total occurrences 212,248** = local internal 175,027 + same-origin absolute 4,689 + fragment-only 18,017 + external inventoried 14,515 (not fetched); unique local destinations 2,548; anchor occurrences 20,511, unique anchor targets 17,113; missing targets **0**, missing anchors **0**, base-path violations **0**.
 - API/search/exports: API pages 1,008 (markers 4/4); search counts {'en': 293, 'ja': 293, 'ko': 293, 'zh': 293}; sitemap 125,671 bytes, llms 29,632 bytes, llms-full 1,613,614 bytes.
 - Verification result: passed=True, issues=[], warnings=2; report `investigation/verification-report.json`.
+- Incremental differential and recovery: **14/14 checks passed** (9 mutation classes + 5 recovery cases); corrupted/partial/interrupted recovery included.
+
+- Internal anchors: **0 missing internally referenced anchors** and **0 missing internal targets**. This is distinct from historical upstream ID preservation below.
 
 ## API semantic verification
 
-- Compared **3,102 symbols**, **3,136 signatures**, **3,016 documented members** against authoritative upstream MkDocs/mkdocstrings HTML.
-- Missing symbols **0**; extra symbols **0**; kind differences **0**.
-- Semantic signature differences **0**; semantic docstring differences **0**; upstream rendering difference **1** (documented mkdocstrings truncation of InputItem.input_id default_factory).
-- Presentation-only classification: 201 signature formatting, 285 docstring parameter/table structure, 640 extra Nift class/type signatures derived from source.
-- Coverage includes public symbols, classes/interfaces/dataclasses, functions/methods/overloads, parameters/defaults/annotations, returns, attributes, properties/decorators, async functions, re-exports/aliases, inherited members/bases, docstring sections/examples, cross-references and source links.
-- Method limitation: comparison uses normalized signature strings and docstring section/token checks with documented alias normalization; it is strong regression evidence, not a formal arbitrary-code equivalence proof.
+- Compared **3,102 public symbols**, **3,136 signatures** and **3,016 documented members** on 252 English API pages against authoritative upstream MkDocs/mkdocstrings HTML.
+- Missing symbols **0**; extra **0**; kind differences **0**; semantic signature differences **0**; semantic docstring differences **0**.
+- Presentation/source-derived differences: 201 signature formatting, 285 docstring list/table structure, 640 extra Nift class/type signatures, 1 documented upstream truncation.
+- Coverage: public symbols, classes/interfaces/dataclasses, functions/methods/overloads, parameters/defaults/annotations, returns, attributes, properties, async functions, aliases/re-exports, inherited members/bases, docstring sections, cross-references and source links.
+- Method limitation: normalized signature strings and docstring section/token checks with alias normalization; this is strong regression evidence, not a formal arbitrary-code equivalence proof or type-checker run. English API pages get the object-level comparison; non-English pages are structurally verified only.
 
-## Authored content and route/anchor preservation
+## Authored content, routes and historical anchors
 
-- Authored-content semantic comparison classification (English authored routes): `{"identical": 35, "presentation_only": 6}`; unresolved differences: 0. See `evidence/certification/authored-content-verification.json`. TS residual differences are reviewed as callout-label/code-whitespace/local-asset-path presentation and the intentional custom home layout; Python English authored comparison has zero unresolved differences. Non-English locales are covered by structural verification/heading warnings, not full semantic block comparison; authored link sets are structurally verified, not semantically diffed.
-- Historical upstream anchor preservation: check `evidence/certification/anchor-preservation.json`; routes match exactly. Missing/extra ID counts: 1 / 2,625; pages with missing IDs 1. Residual missing IDs are disclosed: TS home-page Starlight tab/anchor IDs (44 across four locales) and one translated Python duplicate-heading ID (`concepts_1`); Nift-only IDs are mostly `main`, fallback heading IDs (`deprecated`/`section`) and translated TOC slugs. These are not silently treated as exact anchor parity.
-- URL contract: exact route parity, canonical URLs, reciprocal absolute hreflang alternates, sitemap entries, preserved base path and single English 404 page are checked by `scripts/verify.py` (new URL-contract section).
+- Authored-content comparison (English routes): `{"identical": 35, "presentation_only": 6}`; unresolved: 0.
+- TS: 28 presentation-only, 1 intentional custom-home adaptation, **2 unresolved content defects** (`/extensions/twilio/`, `/guides/tracing/` render raw JSX `.replace(...)` expressions rather than imported example source). Python: 35 identical, 6 presentation-only, 0 unresolved across 41 English authored routes.
+- Non-English pages: structural route/heading/link verification, not full semantic block/object comparison. Python has 3 translated sandbox-guide heading-sequence warnings; TS has no missing published routes.
+- Historical upstream anchor preservation: TS 44 missing IDs across 4 routes (11 Starlight home UI/tab IDs × 4 locales; 4 heading IDs), 5,193 additive IDs. Python 1 missing ID (`concepts_1` in Sandbox guide), 2,625 additive IDs. These are historical preservation exceptions, not broken internal links.
 
-## Search quality and performance
+## Search, browser, serving, tasks and operations
 
-- Upstream search index vs Nift search index sizes and per-query results are in `evidence/certification/search-eval.json`; corpus in `search-queries.json`.
-- Metrics reported: top-1/top-5/top-10, MRR, observed UI latency, index metadata and client heap; corpus has 32 TS / 30 Python queries (one observation each; 4 non-English queries per locale; one no-match query per mode). Latency contains implementation-specific synchronization waits (Nift 180 ms, Starlight 350 ms, Material 1000 ms), so ranking metrics are primary and latency is indicative only.
-- Nift search uses per-locale static JSON and deterministic scoring; ranking differs from Pagefind/Material and prefix matching is used for expected-route descendants. Results are reported honestly rather than claimed equal; small corpus/one-run limits statistical precision.
+- Search: small authored corpus (32 TS / 30 Python queries, one observation each, one no-match query); latency includes scripted synchronization waits (Nift 180 ms, Starlight 350 ms, Material 1000 ms), so ranking metrics are primary and latency is indicative only. No general search-quality claim.
+- Browser/axe: Chromium extended page set; Firefox/WebKit home/guide/API subset; two viewports 1440×900 and 390×844; axe scanned once per page in light theme only; no manual assistive-technology sign-off. Lighthouse: three English pages, three runs each, mobile preset with simulated throttling.
+- Serving: equivalent nginx configurations on an isolated host; root nginx, curl gzip metadata not forcing Accept-Encoding, a 1 s warmup after cache drop, host-wide CPU including load generator, incomplete saturation-drop accounting and possible null wrk decimal percentiles are disclosed. Local results do not predict OpenAI hosting/CDN.
+- Agent tasks: 10 scripted tasks, all passed; median tooling wait 10.64 s; four repository suites ran concurrently on the isolated secondary host; 9/10 tasks use `verify.py --skip-links`, accessibility is a template probe, interrupted recovery is best-effort. No live external-model cohort or token-accounting claim.
+- Cache portability: relocated-tree no-op, one-document edit/restore, renderer-source invalidation and missing-HTML recovery only; no cold-first/dependency-upgrade/older-revision/cross-OS claim.
+- Non-authoritative CI workflow: `examples/github-actions/nift-parallel-docs.yml`; procedure/cache keys: `investigation/CI-PILOT.md`. No end-to-end CI runner cost was measured on OpenAI infrastructure.
+- Audits: 4 vulnerability entries (4 moderate, 0 high, 0 critical) representing 2 distinct transitive minimatch advisories propagated through TypeDoc/plugin build dependencies; the audit manifest was a synthetic dependency probe and is not a repository-lockfile integrity attestation; no high/critical; no known vulnerabilities in the 8 audited runtime packages; verification-only packages (beautifulsoup4/lxml) were not included in that audit run. Licence/attribution files were spot-checked, not legally reviewed.
 
-## Browser, accessibility and Lighthouse
+## Adoption recommendation
 
-- Playwright checks and axe-core scans are retained in `evidence/certification/browser.json`; Lighthouse home/guide/API runs (3 repetitions, mobile preset with simulated throttling) and underlying metrics in `evidence/certification/lighthouse.json`.
-- Chromium covered the extended page set; Firefox/WebKit covered only home/guide/API. Two viewports (1440×900, 390×844) were tested; axe ran once per page in light theme only; tabs/search/theme/mobile/keyboard interactions were exercised where scripted. Headless clipboard-permission errors are recorded for Nift copy controls. Manual assistive-technology testing is not claimed; automated results are qualified accordingly and Lighthouse only samples three pages.
-
-## Static serving
-
-- Inspect `evidence/certification/serving.json` for equivalent-nginx wrk max throughput (one 8 s run per connection level), fixed-arrival-rate curves, mixed/single API routes, errors, bytes/response, gzip/no-gzip rateload results and warm/cache-dropped phases.
-- Caveats: nginx ran as root on an isolated host; curl compression metadata did not force Accept-Encoding and is not used for gzip savings evidence; the “cold” phase dropped Linux caches but still performed a 1 s warmup against the measured URLs; CPU is host-wide and includes the load generator; dropped arrivals at saturation are not fully counted; wrk percentile parsing can be null where wrk prints decimals. No implication that Nift has a faster HTTP server; local results are not extrapolated to OpenAI's hosting/CDN. The earlier Python API-page throughput/latency contradiction is resolved by distinguishing closed-loop saturation queueing from fixed offered-load curves, with the caveats above.
-
-## Agent maintenance productivity
-
-- Scripted 10-task suite result: passed=True, median tooling wait 10.64 s; per-task results in `evidence/certification/agent-tasks.json`. 9/10 tasks invoke verify.py with `--skip-links`; the accessibility task appends a template probe rather than changing CSS; interrupted recovery is a best-effort scripted termination.
-- Honest limitation: live external-model cohort (same model, token accounting, completion/regression/human-review rates) was not run due no separate external-model budget/authorization. The suite measures build+verify tooling latency and correctness in isolated copies, not model thinking time or token use; protocol/scripts are provided for maintainer reproduction.
-
-## Cache portability and CI pilot
-
-- Relocated-tree (alternate root path on the isolated second host) portability measurements: `evidence/certification/portability.json` covers no-op, one-document edit/restore, renderer-source invalidation and missing-HTML recovery. Cold-first-execution, dependency-upgrade/older-revision caches and cross-OS portability were not separately tested and are not claimed; cache keys cover lockfiles, tool versions, renderer/templates, Nift binary/config.
-- Non-authoritative parallel GitHub Actions workflow: `examples/github-actions/nift-parallel-docs.yml`; procedure and cache-key guidance: `investigation/CI-PILOT.md`. It uses read-only permissions, separate artifacts and never deploys official pages.
-
-## Security and maintainability
-
-See `investigation/MAINTENANCE-SECURITY.md` for the full review: custom code size, replaced functionality, dependency lifecycle/lockfiles, licences/attribution, path containment, subprocess safety, Markdown/HTML trust boundaries, client escaping, search-index safety, CI permissions, publication boundaries, rollback/failure recovery and contributor procedure.
-
-Audit summaries: npm — 4 vulnerability entries (4 moderate, 0 high, 0 critical) representing 2 distinct transitive minimatch advisories propagated through TypeDoc/plugin build dependencies; the audit manifest was a synthetic dependency probe and is not a repository-lockfile integrity attestation; no high/critical. pip — no known vulnerabilities in the 8 audited runtime packages; verification-only packages (beautifulsoup4/lxml) were not included in that audit run. Raw audit JSON retained in `evidence/certification/`. Audit scope is limited: npm audit is a build-time transitive dependency scan and pip-audit covers the runtime environment; newly added verification dependencies and a repository-wide licence scan were not separately covered. Licence/attribution files are present and were spot-checked, not legal-reviewed.
+<table><thead><tr><th>Maintenance model</th><th>Recommendation</th></tr></thead><tbody><tr><td>Human and agent collaboration</td><td>Keep upstream as authoritative publication; run the faithful-Nift parallel pilot. Agent variant remains a compact-payload experiment.</td></tr><tr><td>Agents operating under human direction</td><td>Use the faithful variant for a gated pilot with maintainer review; do not switch official publication or maintain two production variants.</td></tr><tr><td>Initial adoption</td><td>Reversible parallel CI pilot beside upstream; measure real maintainer and runner costs before cutover.</td></tr><tr><td>Immediate production replacement</td><td>Not recommended without maintainer acceptance of bespoke tooling, presentation/anchor residuals, accessibility review and real-infrastructure CI evidence.</td></tr></tbody></table>
 
 ## Known divergences
 
-"Distinct original visual design (not a Material/mkdocstrings pixel clone); API docstring parameter/returns/attributes sections render as semantic lists/tables with different layout; Nift renders explicit class/type signatures, source links, type-parameter tables and documented-only member selection; overloads/aliases/inherited members covered; upstream mkdocstrings truncates one default_factory expression in input_id; some alias display names (e.g. MCPTool vs Tool) differ while underlying types are equivalent; translated heading sequences differ from English where upstream translation content differs; canonical origin is nift-experiments.github.io; independent experiment with no OpenAI endorsement; dev server full-page live reload not HMR; bundled Mermaid runtime loads only on diagram pages. Route-level h1 IDs are added where not colliding; one translated sandbox guide page has a duplicate-heading ID warning (concepts vs concepts_1) and remains a disclosed anchor/heading residual. English authored comparison has zero unresolved differences; non-English locales are structurally verified but not full semantic block comparisons. Search latency numbers include scripted synchronization waits and are not pure engine latency."
+"Distinct original visual design (not a Material/mkdocstrings pixel clone); docstring parameter/returns/attributes sections render as semantic lists/tables with different layout. Python object-level API comparison is English-only (252 pages; 3,102 symbols), using normalized signature text and docstring section/token checks with documented alias normalization, not a formal equivalence proof or type-checker run; non-English pages are structurally verified only. Upstream mkdocstrings truncates InputItem.input_id default_factory once; some alias display names differ while types are equivalent; Nift adds source-derived class/type signatures. Authored English comparison: 35 identical, 6 presentation-only, 0 unresolved. Historical anchor preservation: 1 upstream ID absent (concepts_1 in Sandbox guide), 2,625 additive Nift IDs; 3 translated sandbox-guide heading-sequence warnings (ja/ko/zh). Internal verification still reports 0 broken link targets/anchors. Search uses a small 30-query authored corpus and a deterministic static index rather than Material ranking; observed UI latency includes synchronization waits (Nift 180 ms, Material 1000 ms floors in the harness). Memory headline uses sampled process-tree RSS (627.3 → 45.4 MiB); cgroup delta (609.7 → 27.4 MiB) is a cross-check; GNU-time single-process RSS (27.15 MiB) was not captured upstream and is not ratioed; browser JS heap is separate. Shared-CPU Linodes (dedicated plans denied); local serving (root nginx, cache/gzip/CPU caveats) is not a hosting prediction. Automated browser/axe coverage is limited to stated pages/viewports/light-theme scans; no manual assistive-technology sign-off. Cache portability covers relocated no-op/edit/invalidation/missing-output only; no end-to-end CI runner timing; agent-task timings ran concurrently across four suites; no live external-model cohort. Independent experiment with no OpenAI endorsement."
 
-## Bugs found and fixed during certification
+## Bugs fixed and remaining defects
 
-Template expression leaks (`html_escape(...)` emitted literally); Griffe admonition object-representation leak into published HTML; missing `@a2a-js/sdk` optional TypeDoc peer causing A2A type loss; TypeDoc raw-HTML table cell Markdown and escaped angle brackets not rendered; lists immediately after paragraphs not parsed (CommonMark parity); Python API missing overloads, aliases/re-exports, documented dunder `__init__`, documented-only member filtering, base/inheritance display and type-parameter sections; output cache could mask externally corrupted search/output files; raw import path containment strengthened; verification now checks template/object-repr leakage, URL contract and richer link/anchor categories.
+Fixed: template expression leaks; Griffe docstring object-repr leak; missing optional `@a2a-js/sdk` peer restoring A2A types; TypeDoc table-cell Markdown/escaped angle brackets; CommonMark list interruption; TS repeated-hyphen slugs and JSX string-attribute decoding; Python overloads, aliases, documented-only members, `__init__`, inherited bases, type-parameter tables and member anchors; output stat/hash validation, `--verify-outputs`/`--repair-outputs`, cache/search corruption recovery.
 
-## Reproduction
+Remaining disclosed defect: `/extensions/twilio/` and `/guides/tracing/` (TS only) render raw JSX `.replace(...)` expressions instead of imported example source. Historical anchor residuals and translated heading warnings are listed above rather than suppressed.
 
-See README and `scripts/verify.py`, `scripts/verify_semantics.py`, `scripts/differential_build.py`, `scripts/agent_tasks.py`, `scripts/benchmark.py`. Raw logs and machine-readable evidence are under `evidence/`.
+## Reproduction and evidence
+
+Run `scripts/build.py --cold`, `scripts/build.py`, `scripts/verify.py`, `scripts/differential_build.py`, `scripts/verify_semantics.py` (see `requirements-verify.txt`), `scripts/agent_tasks.py`, and `scripts/benchmark.py --repeats 10` as documented in README. Canonical evidence is retained under `evidence/certification/`; editorial corrections are recorded in `evidence/certification/editorial-corrections.json`; cleanup receipt is `evidence/certification/cleanup.json`.

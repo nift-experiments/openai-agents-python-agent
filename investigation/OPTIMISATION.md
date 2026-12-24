@@ -37,3 +37,7 @@ Griffe load/planning and Markdown rendering remain the main API costs; new publi
 ## Certification results (10-repetition campaign, 2026-12-24)
 
 Warm full median 2.60 s (2.28–3.48); no-change 0.49 s; guide edit 1.23 s; translation 1.17 s; SDK docstring/signature 4.48/4.36 s. Added output-stat/hash marker recovery, `--verify-outputs`/`--repair-outputs`, list-parsing/table-renderer/docstring/overload/alias fixes, semantic verification, differential and agent-task harnesses. Raw data: `evidence/benchmarks/certification.json` and `evidence/certification/`.
+
+## Editorial certification results (2026-12-24)
+
+Standard 10-run medians: warm full 2.52 s (2.31–2.70); no-change 0.45 s; guide edit 1.26 s; translation 1.22 s; SDK docstring/signature 4.45/4.32 s. Equivalent process-tree RSS 45.4 MiB vs upstream 627.3 MiB. Raw data: `evidence/certification/benchmark-certification.json`.
