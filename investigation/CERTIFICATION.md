@@ -4,7 +4,7 @@ Date: 24 December 2026. Independent Nift Labs certification; not an OpenAI-endor
 
 ## Pinned baseline and measurement boundary
 
-- Variant: `agent`; repository commit `452dfd9b6375cedcfcd963ef3bc488a8f26f4366`; Nift v4.20.0 SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`.
+- Variant: `agent`; repository commit `1c532480579c5de29636a00318921b8ae015ccab`; Nift v4.20.0 SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`.
 - Upstream pin: `openai/openai-agents-python@14970b205abd4c1871aa3cee77fc1fe2c87293a9` (MIT).
 - Upstream lockfile hashes: `{"uv.lock": "767a582c86d2fee170c7f0c123f803ec12bf9176679aa390f1ba27aa9a01f221", "pyproject.toml": "eeb09f6e775b23da7344c21483cb10a04e70f612a99357d55113f55c22d42f69"}`.
 - Hosts: two isolated shared-CPU Linode `g6-standard-6` instances in Sydney; dedicated-CPU requests were denied by account entitlement. Publication benchmarks ran sequentially on the primary host with no competing campaign workloads; serving/browser/search/portability ran on the equivalent secondary host. No dedicated-CPU claim is made.
@@ -49,7 +49,7 @@ Standard median is the arithmetic mean of the two middle observations for n=10, 
 ## Authored content, routes and historical anchors
 
 - Authored-content comparison (English routes): `{"identical": 35, "presentation_only": 6}`; unresolved: 0.
-- TS: 28 presentation-only, 1 intentional custom-home adaptation, **2 unresolved content defects** (`/extensions/twilio/`, `/guides/tracing/` render raw JSX `.replace(...)` expressions rather than imported example source). Python: 35 identical, 6 presentation-only, 0 unresolved across 41 English authored routes.
+- TS: 4 identical, 30 presentation-only, 1 intentional custom-home adaptation, **0 unresolved content defects** after the raw-import `.replace(...)` renderer fix (regression tests + MDX audit added). Python: 35 identical, 6 presentation-only, 0 unresolved across 41 English authored routes.
 - Non-English pages: structural route/heading/link verification, not full semantic block/object comparison. Python has 3 translated sandbox-guide heading-sequence warnings; TS has no missing published routes.
 - Historical upstream anchor preservation: TS 44 missing IDs across 4 routes (11 Starlight home UI/tab IDs × 4 locales; 4 heading IDs), 5,193 additive IDs. Python 1 missing ID (`concepts_1` in Sandbox guide), 2,625 additive IDs. These are historical preservation exceptions, not broken internal links.
 
@@ -75,7 +75,7 @@ Standard median is the arithmetic mean of the two middle observations for n=10, 
 
 Fixed: template expression leaks; Griffe docstring object-repr leak; missing optional `@a2a-js/sdk` peer restoring A2A types; TypeDoc table-cell Markdown/escaped angle brackets; CommonMark list interruption; TS repeated-hyphen slugs and JSX string-attribute decoding; Python overloads, aliases, documented-only members, `__init__`, inherited bases, type-parameter tables and member anchors; output stat/hash validation, `--verify-outputs`/`--repair-outputs`, cache/search corruption recovery.
 
-Remaining disclosed defect: `/extensions/twilio/` and `/guides/tracing/` (TS only) render raw JSX `.replace(...)` expressions instead of imported example source. Historical anchor residuals and translated heading warnings are listed above rather than suppressed.
+Former raw-import rendering defects: `/extensions/twilio/` and `/guides/tracing/` now render source-derived examples correctly in all four locales with syntax highlighting, escaping, path containment and cache dependency tracking; regression tests and `scripts/audit_mdx.py` cover the corpus. Remaining limitations are historical anchor residuals and translated heading warnings listed above rather than suppressed.
 
 ## Reproduction and evidence
 

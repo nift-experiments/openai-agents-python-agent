@@ -115,7 +115,7 @@ Equivalent memory comparisons use sampled process-tree RSS (primary) and sampled
 
 - Internal verification reports **0 missing internal targets** and **0 missing internally referenced anchors** across 1,173 pages. This is distinct from historical upstream ID preservation below.
 - Authored-content comparison (English): {"identical": 35, "presentation_only": 6}; unresolved: 0.
-  - TS: 28 presentation-only, 1 intentional custom home adaptation, **2 unresolved content defects** (`/extensions/twilio/`, `/guides/tracing/` render raw JSX `.replace(...)` expressions instead of imported example source). Earlier "16 unresolved" is reconciled in `authored-content-verification.json`.
+  - TS: 4 identical, 30 presentation-only, 1 intentional custom home adaptation, **0 unresolved content defects** after the raw-import `.replace(...)` fix; `authored-content-verification.json` records the refreshed review and `typescript-fix-revalidation.json` records the regression evidence.
   - Python: 35 identical, 6 presentation-only, 0 unresolved on 41 English authored routes. Non-English pages receive structural checks only.
 - Historical upstream IDs: TS 44 missing across 4 routes (11 home UI/tab IDs × 4 locales; 4 heading IDs), 5,193 additive IDs. Python 1 missing (`concepts_1` in the Sandbox guide), 2,625 additive IDs; 3 translated heading-sequence warnings. These are not broken internal links/anchors.
 - URL contract: exact route parity, canonical URLs, reciprocal absolute hreflang alternates, sitemap, preserved base path and single English 404 are checked by `scripts/verify.py`.
@@ -145,7 +145,7 @@ Equivalent memory comparisons use sampled process-tree RSS (primary) and sampled
 
 Fixed: template expression leaks; Griffe docstring object-repr leak; missing `@a2a-js/sdk` optional TypeDoc peer restoring A2A types; TypeDoc table-cell Markdown/escaped angle brackets; CommonMark list interruption; TS Slug repeated-hyphen handling and JSX attribute decoding; Python overloads, aliases, documented-only members, `__init__`, inherited bases, type-parameter tables and member anchors; output stat/hash validation, `--verify-outputs`/`--repair-outputs`, cache/search corruption recovery.
 
-Remaining disclosed defect (TS only): `/extensions/twilio/` and `/guides/tracing/` render raw JSX `.replace(...)` expressions instead of imported example source. TS historical home-page anchor IDs are absent; Python has one historical `concepts_1` heading-ID exception and three translated heading-sequence warnings. These are listed, not hidden.
+Former TS raw-import defect fixed: `/extensions/twilio/` and `/guides/tracing/` render source-derived examples correctly across all four locales, with regression tests and corpus audit. TS historical home-page anchor IDs remain absent; Python retains one historical `concepts_1` heading-ID exception and three translated heading-sequence warnings. These are listed, not hidden.
 
 ### Reproduction
 
