@@ -4,7 +4,7 @@ Date: 24 December 2026. Independent Nift Labs certification; not an OpenAI-endor
 
 ## Pinned baseline and measurement boundary
 
-- Variant: `agent`; repository commit `1c532480579c5de29636a00318921b8ae015ccab`; Nift v4.20.0 SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`.
+- Variant: `agent`; repository commit `07c297b1e1628dc3fd62891c27acc4decd517dc2`; Nift v4.20.0 SHA-256 `5ad21fd3eb4346be7e91ab160e75ee284c76de317036e3c7f96da50ee91a0d31`.
 - Upstream pin: `openai/openai-agents-python@14970b205abd4c1871aa3cee77fc1fe2c87293a9` (MIT).
 - Upstream lockfile hashes: `{"uv.lock": "767a582c86d2fee170c7f0c123f803ec12bf9176679aa390f1ba27aa9a01f221", "pyproject.toml": "eeb09f6e775b23da7344c21483cb10a04e70f612a99357d55113f55c22d42f69"}`.
 - Hosts: two isolated shared-CPU Linode `g6-standard-6` instances in Sydney; dedicated-CPU requests were denied by account entitlement. Publication benchmarks ran sequentially on the primary host with no competing campaign workloads; serving/browser/search/portability ran on the equivalent secondary host. No dedicated-CPU claim is made.
