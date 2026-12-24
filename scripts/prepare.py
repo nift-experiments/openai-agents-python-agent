@@ -64,7 +64,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-RENDERER_VERSION = (sha256_file(ROOT / "scripts" / "mdrender.py") + sha256_file(ROOT / "scripts" / "prepare.py"))[:16]
+RENDERER_VERSION = hashlib.sha256((sha256_file(ROOT / "scripts" / "mdrender.py") + sha256_file(ROOT / "scripts" / "prepare.py")).encode()).hexdigest()[:16]
 
 
 def write_if_changed(path: Path, text: str) -> bool:
@@ -293,8 +293,15 @@ def make_context(*, name, locale, route_rel, route_url, title, description, body
     base = cfg.BASE
     home_href = "/" if locale == "en" else f"/{locale}/"
     toc = [{"id": h["id"], "text": h["text"], "depth": h["depth"]} for h in headings if h["depth"] <= 3]
+    import unicodedata
+    slug = unicodedata.normalize("NFKD", str(title or "")).encode("ascii", "ignore").decode()
+    slug = re.sub(r"[^\w\s-]", "", slug).strip().lower()
+    slug = re.sub(r"[-\s]+", "-", slug)
+    h1_id = slug or "_1"
+    if any(h["id"] == h1_id for h in headings):
+        h1_id = ""
     return {
-        "name": name, "locale": locale, "lang": cfg.LANG_CODES[locale], "route": route_url,
+        "name": name, "locale": locale, "h1_id": h1_id, "lang": cfg.LANG_CODES[locale], "route": route_url,
         "href": base + route_url, "title": title, "description": description or "",
         "layout": layout, "body": body, "body_file": body_file or "", "has_mermaid": False, "headings": headings, "toc": toc, "source": source_rel,
         "prev": prev, "next": next_link, "canonical": canonical_url(route_url),
@@ -433,10 +440,11 @@ def render_guide(text: str, rel: str, locale: str, crossrefs: dict, is_home: boo
     html = rewrite_html_links(html, rel, locale, None, cfg.MODE, cfg.BASE, cfg.LOCALES)
     if title is None:
         title = rel.rsplit("/", 1)[-1].rsplit(".", 1)[0].replace("_", " ").title()
-    desc = ""
-    plain = extract_plain_text(html)
-    if plain:
-        desc = re.sub(r"\s+", " ", plain)[:180].strip()
+    desc = str(meta.get("description") or "") if isinstance(meta, dict) else ""
+    if not desc:
+        plain = extract_plain_text(html)
+        if plain:
+            desc = re.sub(r"\s+", " ", plain)[:180].strip()
     return meta if isinstance(meta, dict) else {}, title, desc, html, headings, used, sorted(set(missing))
 
 
@@ -634,6 +642,8 @@ def phase_content(manifest: dict, force: bool = False, report_path: Path | None 
         if cfg.VARIANT == "agent":
             html = minify_html_light(html)
         layout = "home" if route_rel == "/" else "guide"
+        if layout == "home":
+            html = html.replace("<h1>", '<h1 id="openai-agents-sdk">', 1)
         body_for_ctx = html
         body_file = None
         if cfg.SHARED_API_BODIES:

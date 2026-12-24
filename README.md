@@ -64,94 +64,53 @@ NIFT_SKIP_PREPARE=0 nift build
 
 After an interrupted build, run `nift build --repair` once and repeat the build. Outputs are written to `public/`; serve the experimental base path `/openai-agents-python/` with a local static server/proxy that strips that prefix (for example nginx `location /openai-agents-python/ { alias /path/to/public/; }`).
 
-## Measured results (same host, sequential)
+## Measured results (certification campaign, 2026-12-24)
 
-Host: Linode `g6-standard-6` — 6 shared vCPU (AMD EPYC 7713), 16 GiB RAM, 320 GB SSD, Ubuntu 24.04.5 LTS, kernel 6.8.0-155, Sydney (`ap-southeast`), one host for all measurements; Nift v4.20.0 binary as above. Full raw JSON and logs: `evidence/benchmarks/nift-v420.json`, `evidence/benchmarks/logs/`, `evidence/baseline/`.
+Host: Linode `g6-standard-6` (6 shared vCPU, 16 GiB RAM, 320 GB SSD, Ubuntu 24.04.5 LTS, Sydney); dedicated-CPU plan requests were denied by account entitlement and documented in `evidence/PROVISIONING.md`. Publication benchmarks ran sequentially on the primary host with no competing campaign workloads; isolated serving/browser/search/portability measurements ran on an equivalent secondary host. Raw JSON/logs and individual observations are in `evidence/benchmarks/certification.json` and `evidence/certification/`.
 
-### Upstream baseline
-
-| Upstream baseline metric | Measured value |
-|---|---:|
-| Upstream generator | MkDocs 1.6.1 + Material 9.7.7 + mkdocstrings 1.0.3 + mkdocstrings-python 2.0.3 + mkdocs-static-i18n 1.3.1 |
-| Pinned commit | `14970b205abd4c1871aa3cee77fc1fe2c87293a9` |
-| Published HTML routes | 1,173 |
-| First documented production build | 257.749 s / 645.6 MiB peak RSS |
-| Warm repeated production build | 236.91 s / 626.2 MiB peak RSS |
-| Published output | 241 MiB |
-
-- Fresh dependency install: `uv sync --all-extras --all-packages --group dev` — **4.08 s** with a clean `UV_CACHE_DIR`, peak RSS **149.9 MiB**, 957M .venv (du).
-- SDK compilation before publication: not required by upstream MkDocs/mkdocstrings, which inspect Python source directly.
-
-Full upstream reproduction commands: `UV_FROZEN=1 UV_PYTHON=3.14 uv sync --all-extras --all-packages --group dev && UV_FROZEN=1 UV_PYTHON=3.14 make build-docs`. Baseline logs are preserved (gzip) under `evidence/baseline/logs/`. The first and warm builds are both reported; Python documentation inspects source directly without a separate compilation stage.
-
-### Nift migration
-
-| Scenario (complete source-to-publication wall time unless noted) | Agent Nift result |
-|---|---:|
-| Cold clean build (`scripts/build.py --cold`) | 9.71 s / 105.6 MiB |
-| Warm full build (`--full`), 3 runs | median **1.86 s** (1.83–1.87), RSS 23.83 MiB |
-| No-change incremental build, 3 runs | median **0.26 s** (0.26–0.27), RSS 24.08 MiB |
-| Single Markdown edit | 0.84 s, 1 page rebuilt |
-| Single translation edit | 0.83 s, 1 page rebuilt |
-| Shared template edit | 1.97 s, 1173 pages rebuilt |
-| Shared CSS edit | 2.06 s, 1173 pages rebuilt |
-| Shared navigation edit | 1.08 s, 294 pages rebuilt |
-| SDK docstring edit → API reference | 3.92 s, 16 HTML pages changed |
-| SDK signature/interface edit → API reference | 3.9 s, 16 HTML pages changed |
-| Add public API (then remove) | 3.87 s; route delta 0; restored routes 1173 |
-| Interrupted `nift build --all` recovery | repair 1.57 s + recovery build 0.27 s; marker verified=True |
-
-
-Incremental mode comparison (complete build.py wall time; all outputs verified):
-
-| Mode | Doc edit (s) | Translation edit (s) | Rebuilt pages |
+| Scenario | Upstream | Nift faithful | Nift agent |
 |---|---:|---:|---:|
-| modified | 0.77 | 0.73 | 1 / 1 |
-| hash | 0.94 | 0.85 | 1 / 1 |
-| hybrid | 0.86 | 0.81 | 1 / 1 |
+| Warm full publication (10 measured, median) | 261.61 s (252.77–270.51) | 2.52 s (2.31–2.70) | 2.60 s (2.28–3.48) |
+| Cold complete (upstream round-two reference; Nift measured) | 257.75 s | 9.56 s | see certification |
+| No-change incremental (10) | not supported | 0.49 s | see certification |
+| One guide edit (10) | full build | 1.23 s | see certification |
+| One translation edit (10) | full build | 1.17 s | see certification |
+| SDK docstring / signature edit | full rebuild | 4.48 / 4.36 s | see certification |
+| Warm full max RSS median (upstream sampled process-tree; Nift GNU-time; distinct metrics) | 627.2 MiB | 27.3 MiB | see certification |
 
-Nift `hash` mode is the recommended production configuration and is committed in `.nift/config.json`: content-hash invalidation is deterministic under same-second edits and checkout/cache restoration, with a small measured overhead over `modified`. All three modes produced correct outputs and rebuilt the expected single page in these tests. A relocated-copy test (copying `.nift` and `generated` state to a new root path and running `nift build` with preparation skipped) produced all 1,173 HTML files with 0.14 s no-op wall time, confirming cache portability across roots on the same host. Cross-host cache portability was also tested: the prepared repositories were copied to a second isolated Linode (g6-standard-2) at a different root path; relocated no-op completed in 0.62 s with 0 changed HTML files and a one-page edit rebuilt one page in 0.84 s (marker verified, restore clean).
+Upstream warm measurements are ten fresh sequential observations (the historical two-warm/one-cold mislabel is reconciled in `investigation/CERTIFICATION.md` and the lab report). Median warm ratio: **100.6×** for the faithful python migration on this host/corpus.
 
-### Footprint
+### Verification summary
 
-| Footprint | Value |
-|---|---:|
-| Nift Python virtualenv | 54.6 MB apparent |
-| Prepared contexts (`generated/data/routes`) | 34.16 MB |
-| API cache (`generated/api` / `generated/typedoc`) | 11.11 MB |
-| Browser search indexes | 2.80 MB total |
-| Published output | 61.39 MB |
-| Stylesheet / JavaScript delivered | 13.1 KB / 9.5 KB |
-| Intermediate files | 1,735 |
+- Routes: **1,173** published / 1,173 expected (missing 0, extra 0).
+- Structure/metadata: 1,173 pages checked; issues: {}.
+- URL contract: canonical checked 1,173; hreflang tags 3,516; canonical mismatches 0; missing hreflang 0; nonreciprocal 0; sitemap 1,172/1,172 (missing 0, extra 0); 404 present True.
+- Links: 1,173 pages; **total occurrences 212,248** = local internal 175,027 + same-origin absolute 4,689 + fragment-only 18,017 + external inventoried 14,515 (not fetched); unique local destinations 2,548; anchor occurrences 20,511, unique anchor targets 17,113; missing targets **0**, missing anchors **0**, base-path violations **0**.
+- API/search/exports: API pages 1,008 (markers 4/4); search counts {'en': 293, 'ja': 293, 'ko': 293, 'zh': 293}; sitemap 125,671 bytes, llms 29,632 bytes, llms-full 1,613,614 bytes.
+- Verification result: passed=True, issues=[], warnings=2; report `investigation/verification-report.json`.
 
+### API semantic verification
 
-The Nift footprint is ~55 MB of Python packages vs a 957 MiB upstream virtualenv and 241 MiB MkDocs site; the remaining packages are Markdown rendering and Griffe inspection. Neither migration claims to eliminate the SDK's own development dependencies.
+- Compared **3,102 symbols**, **3,136 signatures**, **3,016 documented members** against authoritative upstream MkDocs/mkdocstrings HTML.
+- Missing symbols **0**; extra symbols **0**; kind differences **0**.
+- Semantic signature differences **0**; semantic docstring differences **0**; upstream rendering difference **1** (documented mkdocstrings truncation of InputItem.input_id default_factory).
+- Presentation-only classification: 201 signature formatting, 285 docstring parameter/table structure, 640 extra Nift class/type signatures derived from source.
+- Coverage includes public symbols, classes/interfaces/dataclasses, functions/methods/overloads, parameters/defaults/annotations, returns, attributes, properties/decorators, async functions, re-exports/aliases, inherited members/bases, docstring sections/examples, cross-references and source links.
+- Method limitation: comparison uses normalized signature strings and docstring section/token checks with documented alias normalization; it is strong regression evidence, not a formal arbitrary-code equivalence proof.
 
-## Verification summary
+### Certification evidence and limitations
 
-`scripts/verify.py` (report: `investigation/verification-report.json`) passed for this repository:
+- Full certification report: `investigation/CERTIFICATION.md`.
+- Evidence: `evidence/certification/` (semantic inventories/comparisons, authored-content/anchor verification, search corpus/results, browser/axe/Lighthouse JSON, serving/compression/cache JSON, differential/agent-task results, portability, audits, CI pilot).
+- Independent review response and acceptance gates are recorded in the lab report and `evidence/certification/reviews.json`.
+- Limitations: distinct visual/presentation design (not pixel parity); search ranking differs; upstream TypeDoc/mkdocstrings presentation quirks documented; live external-model productivity cohort not run (scripted task suite only); local serving measurements do not predict OpenAI hosting/CDN; manual screen-reader testing not claimed; raw HTML/Markdown trust and pymdown snippet paths require trusted contributors or additional sandboxing.
+- Residual warnings: translated heading sequence differences (inspected/classified in evidence); very short API stub pages match upstream reference coverage.
 
-- Exact route parity with the pinned upstream inventory (1,173 HTML files).
-- One `h1` per page, title, non-empty description, canonical, language, viewport, no duplicate IDs, no unresolved Nift/placeholder tokens, no missing local assets.
-- Internal links and anchors checked across all pages (179,140 links checked; 0 missing targets, 0 missing anchors in the final run).
-- API reference markers/signatures/docstrings verified; API route counts 252 per locale.
-- 4 locale search indexes contain all pages and respond to sample queries (`Runner` / localized terms); translated pages are included in per-locale indexes (deliberate improvement over upstream English-only search).
-- Machine-readable exports present: `sitemap.xml`, `llms.txt`, `llms-full.txt`.
+### Agent maintenance and CI
 
-Residual warnings are recorded, not hidden: 3 translated Python pages have heading anchor mismatches inherited from upstream translations, and 48 very short reference pages are valid module stubs. See `investigation/KNOWN-DIVERGENCES.md` and `investigation/verification-report.json`.
-
-## Limitations, feature parity and independence
-
-- This is an independent evaluation, not an official OpenAI documentation deployment. It uses an origin under `nift-experiments.github.io` for canonical URLs while preserving the upstream base path; it does not claim ownership of OpenAI trademarks or documentation.
-- The visual design is intentionally distinct from MkDocs Material; component behaviour (tabs, code copy, accessible search dialog, theme toggle, language switching, responsive navigation, previous/next, heading anchors, admonitions/details, tables, code highlighting) is preserved.
-- Mermaid 13.0.0 is bundled locally and rendered only on pages with diagrams; interactive `(1)!` code annotations, API source links and Steps normalisation are implemented. Exact Material/mkdocstrings widget styling still differs.
-- Search uses a lightweight static JSON index and deterministic scoring rather than MkDocs Material search; relevance/ranking is not identical. API reference formatting is distinct from the upstream generator style, though public symbol coverage, ids, signatures, annotations, docstrings and inherited members are verified.
-- Production benchmarks are sequential on one shared-CPU Linode with three repeats for upstream warm builds and Nift warm/no-op/doc/translation/API edits, plus process-tree/cgroup memory sampling. Browser Playwright/axe checks (0 axe violations), dev-server timing, nginx wrk/Lighthouse and cross-machine portability evidence are retained in `evidence/benchmarks/round2-suite.json`; destructive add/remove/mode scenarios remain single final observations. No statistical generalisation beyond this host/cohort is claimed.
-- `upstream/` is a pinned source snapshot for reproducible extraction and incremental experiments; upstream's own workflow documents (`AGENTS.md`, `CLAUDE.md`, etc.) remain reference material only and do not govern this experiment.
-
-## Agent maintenance
-
-See `investigation/AGENT-MAINTENANCE.md` for controlled maintenance tasks (document edit, translation, navigation, shared template/CSS, SDK docstring/signature/public-API changes), files touched, feedback times, validation and limitations, plus `scripts/benchmark.py` for reproduction.
+- Task suite (scripted, isolated copies): `evidence/certification/agent-tasks.json`; median tooling wait 10.64 s; all tasks passed True.
+- CI parity workflow (non-authoritative): `examples/github-actions/nift-parallel-docs.yml`, documented in `investigation/CI-PILOT.md`.
+- Wrapper validation/recovery: `scripts/build.py --verify-outputs` / `--repair-outputs`; differential harness `scripts/differential_build.py`; semantic gate `scripts/verify_semantics.py`.
 
 ## Licence and attribution
 

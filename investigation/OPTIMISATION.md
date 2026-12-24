@@ -32,3 +32,8 @@ Baseline functionality was established first: exact route inventory, content/API
 ## Residual limits
 
 Griffe load/planning and Markdown rendering remain the main API costs; new public symbols can still regenerate reference pages that resolve affected references via the cross-reference index. Sampled aggregate and single-process max RSS are distinct metrics. Agent variant gains are payload/compactness rather than faster render. No Nift core changes were made; all experiments are independent of OpenAI.
+
+
+## Certification results (10-repetition campaign, 2026-12-24)
+
+Warm full median 2.60 s (2.28–3.48); no-change 0.49 s; guide edit 1.23 s; translation 1.17 s; SDK docstring/signature 4.48/4.36 s. Added output-stat/hash marker recovery, `--verify-outputs`/`--repair-outputs`, list-parsing/table-renderer/docstring/overload/alias fixes, semantic verification, differential and agent-task harnesses. Raw data: `evidence/benchmarks/certification.json` and `evidence/certification/`.

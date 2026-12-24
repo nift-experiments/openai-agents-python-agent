@@ -156,7 +156,7 @@ def label_text(obj) -> str:
             return "property"
         return "function"
     if k == "attribute":
-        return "attribute"
+        return "property" if "property" in labels else "attribute"
     if k in ("type_alias", "typealias"):
         v = "type alias"
     else:
@@ -222,6 +222,17 @@ def render_docstring(obj, crossrefs: dict, missing: list | None = None, used: li
             if rows:
                 label = {"parameters": "Parameters", "other_parameters": "Other parameters", "attributes": "Attributes"}[k]
                 parts.append(f'<div class="doc-section"><p class="doc-section-title">{label}</p><ul class="param-list">{"".join(rows)}</ul></div>')
+        elif k == "type_parameters":
+            rows = []
+            for p in val or []:
+                name = html.escape(str(getattr(p, "name", "")))
+                ann = getattr(p, "annotation", None)
+                ann_s = html.escape(str(ann)) if ann not in (None, "") else ""
+                desc = inline_md(str(getattr(p, "description", "") or ""), crossrefs, missing, used)
+                rows.append(f"<tr><td><code>{name}</code></td><td>{ann_s}</td><td>{desc}</td><td>required</td></tr>")
+            if rows:
+                tp_label = "Class Type Parameters" if kind_name(obj) == "class" else "Type Parameters"
+                parts.append(f'<div class="doc-section"><p class="doc-section-title">{tp_label}</p><table class="doc-params"><thead><tr><th>Name</th><th>Bound or Constraints</th><th>Description</th><th>Default</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>")
         elif k == "returns":
             items = val if isinstance(val, list) else [val]
             rows = []
@@ -244,42 +255,96 @@ def render_docstring(obj, crossrefs: dict, missing: list | None = None, used: li
         elif k in ("examples", "example"):
             txt = val if isinstance(val, str) else "\n\n".join(getattr(x, "value", str(x)) for x in (val or []))
             parts.append(f'<div class="doc-section"><p class="doc-section-title">Examples</p>{render_md_with_crossrefs(str(txt), crossrefs, missing, used)}</div>')
+        elif k == "admonition":
+            annotation = getattr(val, "annotation", "") or ""
+            desc = getattr(val, "description", "") or ""
+            title = annotation.strip() or "Note"
+            parts.append(f'<div class="doc-admonition"><p class="doc-admonition-title">{html.escape(title)}</p>{render_md_with_crossrefs(str(desc), crossrefs, missing, used)}</div>')
         else:
-            txt = val if isinstance(val, str) else str(val)
-            parts.append(render_md_with_crossrefs(txt, crossrefs, missing, used))
+            if isinstance(val, str):
+                txt = val
+            elif hasattr(val, "description"):
+                txt = str(getattr(val, "description", "") or "")
+            elif hasattr(val, "value") and isinstance(getattr(val, "value"), str):
+                txt = str(getattr(val, "value"))
+            else:
+                txt = "\n".join(str(getattr(x, "description", "") or getattr(x, "value", "") or x) for x in (val or [])) if isinstance(val, (list, tuple)) else ""
+            if txt:
+                parts.append(render_md_with_crossrefs(txt, crossrefs, missing, used))
     body = "".join(parts)
     return f'<div class="doc-contents">{body}</div>'
 
 
 def signature_html(obj) -> str:
     k = kind_name(obj)
-    sig = ""
+    sigs = []
+    if k == "function":
+        for ov in getattr(obj, "overloads", []) or []:
+            try:
+                ov_sig = str(ov.signature())
+            except Exception:
+                ov_sig = ""
+            if ov_sig:
+                sigs.append(ov_sig)
     try:
-        sig = str(obj.signature())
+        impl_sig = str(obj.signature())
     except Exception:
-        sig = ""
-    if not sig:
+        impl_sig = ""
+    if impl_sig:
+        sigs.append(impl_sig)
+    if not sigs:
         if k in ("attribute",):
             val = getattr(obj, "value", None)
             ann = getattr(obj, "annotation", None)
-            sig = obj.name + (f": {ann}" if ann else "") + (f" = {val}" if val is not None else "")
+            fallback = obj.name + (f": {ann}" if ann else "") + (f" = {val}" if val is not None else "")
         elif k in ("type_alias", "typealias"):
             val = getattr(obj, "value", "")
-            sig = f"type {obj.name} = {val}"
+            fallback = f"type {obj.name} = {val}"
         elif k == "class":
-            sig = f"class {obj.name}"
+            fallback = f"class {obj.name}"
         elif k == "function":
-            sig = f"def {obj.name}(...)"
+            fallback = f"def {obj.name}(...)"
         else:
-            sig = str(getattr(obj, "name", "object"))
-    if k == "class" and not sig.startswith("class "):
-        sig = "class " + sig
-    elif k == "function" and not sig.startswith(("def ", "async def ")):
-        sig = "def " + sig
-    return f'<div class="api-signature"><pre><code class="language-python">{html.escape(sig)}</code></pre></div>'
+            fallback = str(getattr(obj, "name", "object"))
+        sigs = [fallback]
+    out = []
+    for sig in sigs:
+        if k == "class" and not sig.startswith("class "):
+            sig = "class " + sig
+        elif k == "function" and not sig.startswith(("def ", "async def ")):
+            sig = "def " + sig
+        out.append(f'<div class="api-signature"><pre><code class="language-python">{html.escape(sig)}</code></pre></div>')
+    return "".join(out)
 
 
 PUBLIC_KINDS = {"class", "function", "attribute", "type_alias", "typealias", "property"}
+
+
+def _has_docstring(obj) -> bool:
+    try:
+        target = obj
+        if getattr(obj, "is_alias", False):
+            target = resolve_alias(obj) or obj
+        d = getattr(target, "docstring", None)
+        return bool(d and str(getattr(d, "value", "") or "").strip())
+    except Exception:
+        return False
+
+
+def _member_has_docs(obj, depth: int = 0) -> bool:
+    if _has_docstring(obj):
+        return True
+    try:
+        target = resolve_alias(obj) or obj
+        if kind_name(target) == "class" and depth < 2:
+            for n, m in getattr(target, "members", {}).items():
+                if _has_docstring(m):
+                    return True
+                if kind_name(resolve_alias(m) or m) == "class" and depth < 1 and _member_has_docs(m, depth + 1):
+                    return True
+    except Exception:
+        return False
+    return False
 
 
 def own_public_members(obj):
@@ -287,14 +352,20 @@ def own_public_members(obj):
     if key in _OWN_MEMBERS_CACHE:
         return _OWN_MEMBERS_CACHE[key]
     out = []
+    exports = getattr(obj, "exports", None)
+    export_names = set(exports) if isinstance(exports, (list, tuple, set)) else None
     for name, member in getattr(obj, "members", {}).items():
         if name.startswith("_"):
+            # Match mkdocstrings: documented special methods such as __init__ are shown.
+            if not (name.startswith("__") and name.endswith("__") and _has_docstring(member)):
+                continue
+        is_alias = bool(getattr(member, "is_alias", False))
+        if is_alias and (export_names is None or name not in export_names):
             continue
-        if getattr(member, "is_alias", False):
+        if not _member_has_docs(member):
             continue
-        if not getattr(member, "is_public", True):
-            continue
-        k = kind_name(member)
+        resolved = resolve_alias(member) or member
+        k = kind_name(resolved)
         if k == "module":
             continue
         if k in PUBLIC_KINDS:
@@ -314,10 +385,14 @@ def inherited_public_members(obj):
     except Exception:
         inherited = {}
     for name, alias in inherited.items():
-        if name.startswith("_") or name in own:
+        if name in own:
+            continue
+        if name.startswith("_") and not (name.startswith("__") and name.endswith("__")):
             continue
         target = resolve_alias(alias)
         if target is None:
+            continue
+        if not _member_has_docs(target):
             continue
         k = kind_name(target)
         if k in PUBLIC_KINDS:
@@ -330,7 +405,10 @@ def base_names(obj) -> list[str]:
     out = []
     for b in getattr(obj, "bases", []) or []:
         try:
-            out.append(str(getattr(b, "value", b)))
+            val = str(getattr(b, "value", b))
+            # Match mkdocstrings display: short imported base names (abc.ABC -> ABC).
+            val = re.sub(r"(?<![\w\[])(?:[A-Za-z_]\w*\.)+([A-Za-z_]\w*)", r"\1", val)
+            out.append(val)
         except Exception:
             pass
     return out
@@ -431,11 +509,12 @@ def collect_api_entries(obj, anchor_prefix, route, inherited=True):
     if fr: deps.add(fr)
     k = kind_name(obj)
     if k == "module":
+        mod_anchor = anchor_prefix or getattr(obj, "path", None) or obj.name
         for name, member in own_public_members(obj):
             member_r = resolve_alias(member) or member
             fr = file_rel(member_r)
             if fr: deps.add(fr)
-            anchor = getattr(member_r, "path", None) or (anchor_prefix + "." + name)
+            anchor = mod_anchor + "." + name
             entries.append((anchor, anchor, route))
             if getattr(member, "path", None) and member.path != anchor:
                 entries.append((member.path, anchor, route))
@@ -508,14 +587,19 @@ def render_object(obj, anchor: str, level: int, route: str, crossrefs: dict, mis
     )
     sig = signature_html(obj)
     doc = render_docstring(obj, crossrefs, missing, used)
-    parts = [f'<section class="api-object api-{k}">{heading}{sig}{doc}']
+    bases_p = ""
+    if k == "class":
+        bases = base_names(obj)
+        if bases:
+            bases_p = '<p class="doc-bases">Bases: ' + ", ".join(html.escape(b) for b in bases) + '</p>'
+    parts = [f'<section class="api-object api-{k}">{heading}{sig}{bases_p}{doc}']
     if k == "module":
         for name, member in own_public_members(obj):
             mr = resolve_alias(member)
             if mr is None:
                 continue
-            ma = getattr(mr, "path", None) or (anchor + "." + name)
-            parts.append(render_object(mr, ma, lvl + 1, route, crossrefs, missing, used, inherited=inherited, seen=seen, show_source=show_source))
+            ma = anchor + "." + name
+            parts.append(render_object(mr, ma, lvl + 1, route, crossrefs, missing, used, inherited=inherited, seen=seen, show_source=show_source, prefix=name))
     elif k == "class":
         for name, member in own_public_members(obj):
             ma = anchor + "." + name
@@ -577,7 +661,9 @@ def build_plan(rel: str, root) -> PagePlan:
                         if mr is None:
                             plan.warnings.append(f"unresolved alias member {name} in {path}")
                             continue
-                        anchor = getattr(mr, "path", None) or f"{target.path}.{name}"
+                        if kind_name(mr) == "module":
+                            continue
+                        anchor = f"{target.path}.{name}"
                         entries, deps = collect_api_entries(mr, anchor, route)
                         plan.entries.extend(entries)
                         plan.deps.update(deps)
@@ -588,7 +674,7 @@ def build_plan(rel: str, root) -> PagePlan:
                     plan.entries.extend(entries)
                     plan.deps.update(deps)
             else:
-                entries, deps = collect_api_entries(target, getattr(target, "path", None), route)
+                entries, deps = collect_api_entries(target, path, route)
                 plan.entries.extend(entries)
                 plan.deps.update(deps)
     plan.ref_hash = sha256_text(text)
@@ -623,24 +709,26 @@ def render_plan(plan: PagePlan, root, crossrefs: dict):
             target = resolve_alias(obj)
             html_parts = []
             if kind_name(target) == "module":
+                if path:
+                    html_parts.append(f'<a id="{html.escape(path)}" class="api-module-anchor"></a>')
                 members = options.get("members") or []
                 if members:
                     for name in members:
                         member = getattr(target, "members", {}).get(name)
                         mr = resolve_alias(member)
-                        if mr is None:
+                        if mr is None or kind_name(mr) == "module":
                             continue
-                        anchor = getattr(mr, "path", None) or f"{target.path}.{name}"
-                        html_parts.append(render_object(mr, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True)))
+                        anchor = f"{target.path}.{name}"
+                        html_parts.append(render_object(mr, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True), prefix=name))
                 else:
                     for name, member in own_public_members(target):
                         mr = resolve_alias(member)
                         if mr is None:
                             continue
-                        anchor = getattr(mr, "path", None) or f"{target.path}.{name}"
-                        html_parts.append(render_object(mr, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True)))
+                        anchor = f"{target.path}.{name}"
+                        html_parts.append(render_object(mr, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True), prefix=name))
             else:
-                anchor = getattr(target, "path", None) or path
+                anchor = path
                 html_parts.append(render_object(target, anchor, 2, plan.route, crossrefs, missing, used, inherited=True, show_source=options.get("show_source", True)))
             blocks.append(("api", "".join(html_parts)))
     # Replace directives with tokens so prose headings are processed without touching API headings.

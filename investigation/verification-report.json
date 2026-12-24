@@ -26,7 +26,153 @@
     },
     "translations": {
       "translated_pages_checked": 876,
-      "heading_id_mismatches": 3
+      "heading_id_mismatches": 3,
+      "heading_mismatch_pages": [
+        {
+          "route": "/ja/sandbox/guide/",
+          "english_route": "/sandbox/guide/",
+          "english_headings": [
+            "how-the-pieces-fit-together",
+            "when-to-use-them",
+            "choose-a-sandbox-client",
+            "core-pieces",
+            "how-a-sandbox-run-is-prepared",
+            "sandboxagent-options",
+            "default_manifest",
+            "instructions-and-base_instructions",
+            "capabilities",
+            "concepts",
+            "manifest",
+            "permissions",
+            "snapshotspec",
+            "sandbox-lifecycle",
+            "sandboxrunconfig-options",
+            "sandbox-source",
+            "fresh-session-inputs",
+            "model-facing-working-directory",
+            "materialization-controls",
+            "full-example-coding-task"
+          ],
+          "translated_headings": [
+            "how-the-pieces-fit-together",
+            "when-to-use-them",
+            "choose-a-sandbox-client",
+            "core-pieces",
+            "how-a-sandbox-run-is-prepared",
+            "sandboxagent-options",
+            "default_manifest",
+            "instructions-and-base_instructions",
+            "capabilities",
+            "concepts_1",
+            "manifest",
+            "permissions",
+            "snapshotspec",
+            "sandbox-lifecycle",
+            "sandboxrunconfig-options",
+            "sandbox-source",
+            "fresh-session-inputs",
+            "model-facing-working-directory",
+            "materialization-controls",
+            "full-example-coding-task"
+          ]
+        },
+        {
+          "route": "/ko/sandbox/guide/",
+          "english_route": "/sandbox/guide/",
+          "english_headings": [
+            "how-the-pieces-fit-together",
+            "when-to-use-them",
+            "choose-a-sandbox-client",
+            "core-pieces",
+            "how-a-sandbox-run-is-prepared",
+            "sandboxagent-options",
+            "default_manifest",
+            "instructions-and-base_instructions",
+            "capabilities",
+            "concepts",
+            "manifest",
+            "permissions",
+            "snapshotspec",
+            "sandbox-lifecycle",
+            "sandboxrunconfig-options",
+            "sandbox-source",
+            "fresh-session-inputs",
+            "model-facing-working-directory",
+            "materialization-controls",
+            "full-example-coding-task"
+          ],
+          "translated_headings": [
+            "how-the-pieces-fit-together",
+            "when-to-use-them",
+            "choose-a-sandbox-client",
+            "core-pieces",
+            "how-a-sandbox-run-is-prepared",
+            "sandboxagent-options",
+            "default_manifest",
+            "instructions-and-base_instructions",
+            "capabilities",
+            "concepts_1",
+            "manifest",
+            "permissions",
+            "snapshotspec",
+            "sandbox-lifecycle",
+            "sandboxrunconfig-options",
+            "sandbox-source",
+            "fresh-session-inputs",
+            "model-facing-working-directory",
+            "materialization-controls",
+            "full-example-coding-task"
+          ]
+        },
+        {
+          "route": "/zh/sandbox/guide/",
+          "english_route": "/sandbox/guide/",
+          "english_headings": [
+            "how-the-pieces-fit-together",
+            "when-to-use-them",
+            "choose-a-sandbox-client",
+            "core-pieces",
+            "how-a-sandbox-run-is-prepared",
+            "sandboxagent-options",
+            "default_manifest",
+            "instructions-and-base_instructions",
+            "capabilities",
+            "concepts",
+            "manifest",
+            "permissions",
+            "snapshotspec",
+            "sandbox-lifecycle",
+            "sandboxrunconfig-options",
+            "sandbox-source",
+            "fresh-session-inputs",
+            "model-facing-working-directory",
+            "materialization-controls",
+            "full-example-coding-task"
+          ],
+          "translated_headings": [
+            "how-the-pieces-fit-together",
+            "when-to-use-them",
+            "choose-a-sandbox-client",
+            "core-pieces",
+            "how-a-sandbox-run-is-prepared",
+            "sandboxagent-options",
+            "default_manifest",
+            "instructions-and-base_instructions",
+            "capabilities",
+            "concepts_1",
+            "manifest",
+            "permissions",
+            "snapshotspec",
+            "sandbox-lifecycle",
+            "sandboxrunconfig-options",
+            "sandbox-source",
+            "fresh-session-inputs",
+            "model-facing-working-directory",
+            "materialization-controls",
+            "full-example-coding-task"
+          ]
+        }
+      ]
     },
     "api_reference": {
       "pages": 1008,
@@ -40,7 +186,7 @@
         "passed": 4,
         "total": 4
       },
-      "thin_pages": 40
+      "thin_pages": 212
     },
     "search": {
       "counts": {
@@ -52,7 +198,7 @@
       "queries": {
         "en": {
           "query": "Runner",
-          "hits": 48
+          "hits": 52
         },
         "ja": {
           "query": "エージェント",
@@ -71,30 +217,138 @@
     "exports": {
       "sitemap.xml": 125671,
       "llms.txt": 29632,
-      "llms-full.txt": 1853004,
+      "llms-full.txt": 1613614,
       "sitemap_urls": 1172
+    },
+    "url_contract": {
+      "canonical_checked": 1173,
+      "canonical_mismatches": [],
+      "hreflang_tags_checked": 3516,
+      "hreflang_missing": 0,
+      "hreflang_wrong_url": 0,
+      "hreflang_target_missing": 0,
+      "hreflang_nonexpected_locale": 0,
+      "hreflang_nonreciprocal": 0,
+      "sitemap_expected": 1172,
+      "sitemap_actual": 1172,
+      "sitemap_missing": 0,
+      "sitemap_extra": 0,
+      "sitemap_duplicate": 0,
+      "not_found_present": true,
+      "not_found_locale_variants": 0
     },
     "links": {
       "pages_checked": 1173,
-      "links_checked": 175023,
+      "link_occurrences_total": 212248,
+      "href_occurrences": 211051,
+      "src_occurrences": 1197,
+      "local_internal_occurrences_checked": 175027,
+      "same_origin_absolute_occurrences_checked": 4689,
+      "fragment_only_occurrences_checked": 18017,
+      "external_occurrences_inventoried": 14515,
+      "external_unique_hosts": 61,
+      "non_navigational_ignored": 0,
+      "links_checked": 197733,
+      "unique_local_paths_inspected": 1180,
+      "unique_local_destinations_inspected": 2548,
+      "anchor_occurrences_checked": 20511,
+      "unique_anchor_targets_inspected": 17113,
       "missing_targets": 0,
       "missing_anchors": 0,
+      "base_path_violations": 0,
       "missing_target_sample": [],
-      "missing_anchor_sample": []
-    },
-    "functional_parity": {
-      "mermaid_runtime_present": true,
-      "mermaid_runtime_scoped": true,
-      "code_annotations_source_present": true,
-      "api_source_links_present": true
+      "missing_anchor_sample": [],
+      "base_path_violation_sample": [],
+      "external_hosts_top": [
+        [
+          "github.com",
+          13913
+        ],
+        [
+          "developers.openai.com",
+          162
+        ],
+        [
+          "platform.openai.com",
+          76
+        ],
+        [
+          "a2a-protocol.org",
+          60
+        ],
+        [
+          "modelcontextprotocol.io",
+          28
+        ],
+        [
+          "docs.databricks.com",
+          16
+        ],
+        [
+          "docs.pydantic.dev",
+          12
+        ],
+        [
+          "docs.python.org",
+          12
+        ],
+        [
+          "pypi.org",
+          12
+        ],
+        [
+          "docs.astral.sh",
+          8
+        ],
+        [
+          "cdn.openai.com",
+          8
+        ],
+        [
+          "docs.litellm.ai",
+          8
+        ],
+        [
+          "airflow.apache.org",
+          8
+        ],
+        [
+          "learn.microsoft.com",
+          8
+        ],
+        [
+          "cryptography.io",
+          8
+        ],
+        [
+          "registry.modelcontextprotocol.io",
+          4
+        ],
+        [
+          "py.sdk.modelcontextprotocol.io",
+          4
+        ],
+        [
+          "dapr.io",
+          4
+        ],
+        [
+          "cncf.io",
+          4
+        ],
+        [
+          "docs.diagrid.io",
+          4
+        ]
+      ]
     }
   },
   "html_pages": 1173,
   "issues": [],
   "warnings": [
-    "canonical heading id mismatches in 3 translated pages",
-    "40 API pages have short text; first: ['/ja/ref/decorators/', '/ja/ref/extensions/experimental/codex/payloads/', '/ja/ref/run_internal/model_provider_lifecycle/', '/ja/ref/run_internal/resume_progress/', '/ja/ref/run_internal/run_cancellation/']"
+    "translated pages whose rendered heading sequence/ids differ from English: 3 (inspect heading_mismatch_pages; not necessarily a link defect)",
+    "212 API pages have short text; first: ['/ja/ref/extensions/experimental/codex/codex/', '/ja/ref/extensions/experimental/codex/codex_options/', '/ja/ref/extensions/experimental/codex/events/', '/ja/ref/extensions/experimental/codex/exec/', '/ja/ref/extensions/experimental/codex/items/']"
   ],
-  "seconds": 7.826,
+  "seconds": 16.111,
   "passed": true
 }

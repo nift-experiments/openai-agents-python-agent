@@ -1,0 +1,8 @@
+colorama==0.4.6
+griffe==2.5.0
+griffecli==2.5.0
+griffelib==2.5.0
+Markdown==3.10.2
+Pygments==2.21.1
+pymdown-extensions==12.1
+PyYAML==6.0.3
