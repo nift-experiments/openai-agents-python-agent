@@ -50,7 +50,7 @@
 
   // Copy code buttons (including plain Markdown fenced blocks)
   document.querySelectorAll('.prose pre').forEach(function (pre) {
-    if (pre.closest('.code-block')) return;
+    if (pre.closest('.code-block') || pre.closest('.mermaid-diagram') || pre.classList.contains('mermaid')) return;
     var holder = pre.parentElement && pre.parentElement.classList.contains('highlight') ? pre.parentElement : pre;
     if (holder.classList.contains('copy-host')) return;
     holder.classList.add('copy-host');
@@ -216,6 +216,7 @@
 
 function makeScrollableFocusable() {
   document.querySelectorAll('.prose pre').forEach(function (pre) {
+    if (pre.closest('.mermaid-diagram') || pre.classList.contains('mermaid')) return;
     if (!pre.hasAttribute('tabindex')) pre.setAttribute('tabindex', '0');
   });
 }
@@ -225,6 +226,7 @@ makeScrollableFocusable();
 
 function enhanceCodeAnnotations() {
   document.querySelectorAll('.prose pre').forEach(function (pre) {
+    if (pre.closest('.mermaid-diagram') || pre.classList.contains('mermaid')) return;
     var code = pre.querySelector('code') || pre;
     var walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT, null);
     var nodes = [];
@@ -286,15 +288,33 @@ function enhanceCodeAnnotations() {
   });
 }
 
+function labelMermaidSvgs() {
+  var headings = Array.prototype.slice.call(document.querySelectorAll('h1,h2,h3,h4'));
+  document.querySelectorAll('.mermaid-diagram svg').forEach(function (svg, idx) {
+    if (svg.hasAttribute('aria-label') || svg.hasAttribute('aria-labelledby')) return;
+    var heading = '';
+    headings.forEach(function (h) {
+      if (h.compareDocumentPosition(svg) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        heading = h.textContent.replace(/#\s*$/, '').trim();
+      }
+    });
+    var kind = svg.getAttribute('aria-roledescription') || 'diagram';
+    svg.setAttribute('aria-label', 'Mermaid ' + kind + (heading ? ': ' + heading : '') + (idx ? ' (' + (idx + 1) + ')' : ''));
+  });
+}
+
 function initialiseMermaid() {
   if (!window.mermaid) return;
   try {
     window.mermaid.initialize({
-      startOnLoad: true,
+      startOnLoad: false,
       securityLevel: 'strict',
       theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default'
     });
-  } catch (e) {}
+    Promise.resolve(window.mermaid.run({ querySelector: '.mermaid' })).then(labelMermaidSvgs).catch(function () { labelMermaidSvgs(); });
+  } catch (e) {
+    labelMermaidSvgs();
+  }
 }
 
 enhanceCodeAnnotations();
