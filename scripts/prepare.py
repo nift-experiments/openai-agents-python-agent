@@ -64,7 +64,29 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-RENDERER_VERSION = hashlib.sha256((sha256_file(ROOT / "scripts" / "mdrender.py") + sha256_file(ROOT / "scripts" / "prepare.py")).encode()).hexdigest()[:16]
+def renderer_context_hash() -> str:
+    h = hashlib.sha256()
+    h.update(b"nift-docs-renderer-cache-v2\0")
+    for rel in ("scripts/mdrender.py", "scripts/prepare.py", "scripts/siteconfig.py",
+                "requirements.txt", "requirements-verify.txt", "requirements.lock"):
+        fp = ROOT / rel
+        if fp.is_file():
+            h.update(rel.encode() + b"\0")
+            h.update(sha256_file(fp).encode())
+    try:
+        from importlib import metadata
+        for dist in ("markdown", "pymdown-extensions", "Pygments", "PyYAML", "griffe", "griffelib"):
+            try:
+                version = metadata.version(dist)
+            except Exception:
+                version = "MISSING"
+            h.update(dist.encode() + b"=" + version.encode() + b"\0")
+    except Exception:
+        h.update(b"metadata-unavailable\0")
+    return h.hexdigest()[:16]
+
+
+RENDERER_VERSION = renderer_context_hash()
 
 
 def write_if_changed(path: Path, text: str) -> bool:
@@ -106,6 +128,51 @@ def save_json(path: Path, obj) -> bool:
     return write_if_changed(path, json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
 
 
+def api_index_valid(current) -> bool:
+    if not isinstance(current, dict) or not current:
+        return False
+    for rel, info in current.items():
+        if not isinstance(rel, str) or not rel.endswith(".md") or not isinstance(info, dict):
+            return False
+        if info.get("rel") != rel:
+            return False
+        for key in ("route_name", "route", "hash"):
+            if not isinstance(info.get(key), str) or not info.get(key):
+                return False
+    return True
+
+
+def context_content_digest(ctx: dict) -> str:
+    payload = {k: v for k, v in ctx.items() if k != "content_digest"}
+    return sha256_text(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+
+
+def valid_cached_context(path: Path, *, name: str, locale: str, route: str, source: str):
+    ctx = load_json(path, None)
+    if not isinstance(ctx, dict):
+        return None
+    if ctx.get("name") != name or ctx.get("locale") != locale or ctx.get("route") != route:
+        return None
+    if ctx.get("source") != source:
+        return None
+    if not isinstance(ctx.get("body"), str) or not isinstance(ctx.get("headings"), list):
+        return None
+    if not isinstance(ctx.get("toc"), list):
+        return None
+    headings = ctx.get("headings") or []
+    if not all(isinstance(h, dict) and isinstance(h.get("depth"), int)
+               and isinstance(h.get("id"), str) and isinstance(h.get("text"), str) for h in headings):
+        return None
+    if ctx.get("content_digest") != context_content_digest(ctx):
+        return None
+    return ctx
+
+
+def page_meta_ok(meta, *, locale: str, route: str, family: str, source: str) -> bool:
+    return (isinstance(meta, dict) and meta.get("locale") == locale and meta.get("route") == route
+            and meta.get("family") == family and meta.get("source") == source)
+
+
 def run_cmd(args, timeout=None):
     t0 = time.perf_counter()
     proc = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
@@ -117,20 +184,37 @@ def run_cmd(args, timeout=None):
 
 def api_source_hash() -> str:
     h = hashlib.sha256()
+    h.update(b"nift-python-api-cache-v2\0")
     files = sorted((cfg.SRC_ROOT / "agents").rglob("*.py")) + sorted((cfg.DOCS_ROOT / "ref").rglob("*.md"))
     for p in files:
         h.update(p.relative_to(cfg.UPSTREAM).as_posix().encode())
         h.update(sha256_file(p).encode())
-    h.update(sha256_file(ROOT / "scripts" / "extract_api.py").encode())
+    for rel in ("scripts/extract_api.py", "scripts/mdrender.py", "scripts/siteconfig.py",
+                "requirements.txt", "requirements.lock", "requirements-verify.txt"):
+        fp = ROOT / rel
+        if fp.is_file():
+            h.update(rel.encode() + b"\0")
+            h.update(sha256_file(fp).encode())
+    try:
+        from importlib import metadata
+        for dist in ("griffe", "griffelib", "markdown", "pymdown-extensions", "Pygments", "PyYAML"):
+            try:
+                version = metadata.version(dist)
+            except Exception:
+                version = "MISSING"
+            h.update(dist.encode() + b"=" + version.encode() + b"\0")
+    except Exception:
+        h.update(b"metadata-unavailable\0")
     return h.hexdigest()
 
 
 def phase_api(manifest: dict, force: bool = False) -> dict:
     sh = api_source_hash()
     prev = manifest.get("api_source_hash")
-    outputs_present = API_CURRENT.exists() and (GEN / "api" / "pages").exists()
+    existing = load_json(API_CURRENT, None) if API_CURRENT.exists() else None
+    outputs_present = (API_CURRENT.exists() and (GEN / "api" / "pages").exists()
+                       and api_index_valid(existing))
     if outputs_present and not force and prev == sh:
-        existing = load_json(API_CURRENT, {})
         for info in existing.values():
             if not (GEN / "api" / "pages" / (info.get("route_name", "") + ".json")).exists():
                 outputs_present = False
@@ -313,6 +397,7 @@ def make_context(*, name, locale, route_rel, route_url, title, description, body
 
 
 def write_context(name: str, ctx: dict) -> bool:
+    ctx["content_digest"] = context_content_digest(ctx)
     return save_json(ROUTES_DIR / f"{name}.json", ctx)
 
 
@@ -464,9 +549,9 @@ def _guide_render_worker(index):
 def phase_content(manifest: dict, force: bool = False, report_path: Path | None = None) -> dict:
     t0 = time.perf_counter()
     timings = {}
-    api_current = load_json(API_CURRENT, {})
-    if not API_CURRENT.exists():
-        api_current = {}
+    api_current = load_json(API_CURRENT, None)
+    if not api_index_valid(api_current):
+        raise SystemExit("generated/state/api-current.json is corrupt or incomplete; re-run scripts/build.py or scripts/extract_api.py")
     prev_pages = manifest.get("pages", {})
     old_names = set(prev_pages.keys())
     new_pages = {}
@@ -584,29 +669,28 @@ def phase_content(manifest: dict, force: bool = False, report_path: Path | None 
         body_path = BODIES_DIR / f"{name}.html"
         full_href = cfg.BASE + route
         prev_link, next_link = nav_neighbors.get(locale, {}).get(full_href, (None, None))
-        need = (force or prev_meta is None or prev_meta.get("source_hash") != source_hash
-                or not ctx_path.exists() or (cfg.SHARED_API_BODIES and not body_path.exists()))
-        if not need and prev_meta and crossrefs_changed:
+        cached_ctx = valid_cached_context(ctx_path, name=name, locale=locale, route=route, source=rel) if ctx_path.exists() else None
+        prev_ok = page_meta_ok(prev_meta, locale=locale, route=route, family="doc", source=rel)
+        need = bool(force or not prev_ok or prev_meta.get("source_hash") != source_hash
+                    or cached_ctx is None or (cfg.SHARED_API_BODIES and not body_path.exists()))
+        if not need and prev_ok and crossrefs_changed:
             used = prev_meta.get("crossrefs") or []
             if used:
                 cr = get_crossrefs()
                 prev_map = prev_meta.get("crossref_map") or {}
                 if any(cr.get(sym) != prev_map.get(sym) for sym in used):
                     need = True
-        if not need and prev_meta:
+        if not need and prev_ok:
             if prev_meta.get("prev") != prev_link or prev_meta.get("next") != next_link:
-                ctx = load_json(ctx_path, None)
-                if ctx is None:
-                    need = True
-                else:
-                    ctx["prev"] = prev_link; ctx["next"] = next_link
-                    write_context(name, ctx)
-                    search_updates[name] = search_record(ctx)
-                    meta = dict(prev_meta); meta["prev"] = prev_link; meta["next"] = next_link
-                    new_pages[name] = meta
-                    manifest_changed = True
-                    skipped += 1
-                    continue
+                ctx = cached_ctx
+                ctx["prev"] = prev_link; ctx["next"] = next_link
+                write_context(name, ctx)
+                search_updates[name] = search_record(ctx)
+                meta = dict(prev_meta); meta["prev"] = prev_link; meta["next"] = next_link
+                new_pages[name] = meta
+                manifest_changed = True
+                skipped += 1
+                continue
             else:
                 new_pages[name] = prev_meta
                 skipped += 1
@@ -675,10 +759,12 @@ def phase_content(manifest: dict, force: bool = False, report_path: Path | None 
         prev_meta = prev_pages.get(name)
         ctx_path = ROUTES_DIR / f"{name}.json"
         body_path = BODIES_DIR / f"{name}.html"
-        source_hash = info["hash"]
-        need = (force or prev_meta is None or prev_meta.get("source_hash") != source_hash
-                or not ctx_path.exists() or (cfg.SHARED_API_BODIES and not body_path.exists()))
-        if not need and prev_meta:
+        source_hash = info["hash"] + RENDERER_VERSION
+        cached_ctx = valid_cached_context(ctx_path, name=name, locale=locale, route=route, source=rel) if ctx_path.exists() else None
+        prev_ok = page_meta_ok(prev_meta, locale=locale, route=route, family="api", source=rel)
+        need = bool(force or not prev_ok or prev_meta.get("source_hash") != source_hash
+                    or cached_ctx is None or (cfg.SHARED_API_BODIES and not body_path.exists()))
+        if not need and prev_ok:
             new_pages[name] = prev_meta
             skipped += 1
             continue
@@ -734,7 +820,9 @@ def phase_content(manifest: dict, force: bool = False, report_path: Path | None 
                '<p><a href="' + cfg.BASE + '/">Return to the documentation home</a></p>')
     h404 = sha256_text(body404) + RENDERER_VERSION
     prev404 = prev_pages.get("404")
-    if force or prev404 is None or prev404.get("source_hash") != h404 or not (ROUTES_DIR / "404.json").exists():
+    prev404_ok = page_meta_ok(prev404, locale="en", route="/404.html", family="notfound", source="")
+    ctx404 = valid_cached_context(ROUTES_DIR / "404.json", name="404", locale="en", route="/404.html", source="") if (ROUTES_DIR / "404.json").exists() else None
+    if force or not prev404_ok or prev404.get("source_hash") != h404 or ctx404 is None:
         ctx404 = make_context(name="404", locale="en", route_rel="404", route_url="/404.html",
                               title="Page not found", description="Page not found", body=body404,
                               headings=[], layout="notfound", source_rel="")

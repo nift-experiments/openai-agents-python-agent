@@ -349,6 +349,6 @@
     "translated pages whose rendered heading sequence/ids differ from English: 3 (inspect heading_mismatch_pages; not necessarily a link defect)",
     "212 API pages have short text; first: ['/ja/ref/extensions/experimental/codex/codex/', '/ja/ref/extensions/experimental/codex/codex_options/', '/ja/ref/extensions/experimental/codex/events/', '/ja/ref/extensions/experimental/codex/exec/', '/ja/ref/extensions/experimental/codex/items/']"
   ],
-  "seconds": 16.111,
+  "seconds": 6.75,
   "passed": true
 }
